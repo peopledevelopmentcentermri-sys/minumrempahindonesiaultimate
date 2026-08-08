@@ -1,0 +1,3278 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRI Hiring System - PT Minum Rempah Indonesia</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js for Talent Radar Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- html2pdf.js for Printable PDF Dossier Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .bg-warm-amber {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 10px 30px -5px rgba(217, 119, 6, 0.08);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 bg-warm-amber antialiased selection:bg-amber-400 selection:text-slate-900 custom-scrollbar">
+
+    <!-- HIDDEN WEBCAM VIDEO ELEMENT FOR LIVE FEED CAPTURE -->
+    <video id="webcamHiddenPreview" autoplay playsinline muted class="hidden"></video>
+
+    <div id="app" class="min-h-screen flex flex-col justify-between">
+        
+        <!-- HEADER NAVBAR -->
+        <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-amber-200/80 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateTo('homeView')">
+                    <!-- Clean Monogram Logo without icons -->
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-slate-950 font-black text-sm tracking-tighter shadow-md shadow-amber-500/20">
+                        <span>MRI</span>
+                    </div>
+                    <div>
+                        <h1 class="font-black text-base sm:text-lg text-slate-900 leading-none tracking-tight">MRI HIRING SYSTEM</h1>
+                        <p class="text-[11px] font-bold text-amber-700 tracking-wide mt-0.5">PT MINUM REMPAH INDONESIA</p>
+                    </div>
+                </div>
+
+                <!-- ENLARGED MOBILE FRIENDLY BUTTONS -->
+                <div class="flex items-center space-x-2">
+                    <button onclick="openModal('candidateTrackerModal')" type="button" class="px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs sm:text-sm transition shadow-md flex items-center space-x-2 active:scale-95">
+                        <i class="fas fa-search-location text-slate-950 text-sm sm:text-base animate-bounce"></i>
+                        <span class="inline-block">Cek Progres Lamaran</span>
+                    </button>
+                    <button onclick="openModal('hrLoginModal')" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs sm:text-sm transition border border-slate-700 flex items-center space-x-1.5 shadow-sm active:scale-95">
+                        <i class="fas fa-user-shield text-amber-400 text-sm"></i>
+                        <span>Area HRD</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-amber-500/10 border-t border-amber-200/60 py-1.5 px-4 sm:px-8 text-[11px] font-bold text-slate-700 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-clock text-amber-700"></i>
+                    <span id="headerLiveDateTime" class="font-mono text-slate-900">Memuat Waktu...</span>
+                </div>
+                <div class="flex items-center space-x-3 text-[10px]">
+                    <span id="camStatusHeaderBadge" class="hidden items-center space-x-1 text-red-700 bg-red-100 px-2 py-0.5 rounded-md border border-red-300 animate-pulse">
+                        <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                        <span class="font-bold">REC - Proctoring Kamera Aktif</span>
+                    </span>
+                    <span class="flex items-center space-x-1 text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md border border-emerald-300">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Firebase: Live Connected</span>
+                    </span>
+                    <span id="gsheetConnBadge" class="flex items-center space-x-1 text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-300">
+                        <i class="fab fa-google-drive text-emerald-600"></i>
+                        <span id="gsheetStatusText">GSheet Webhook: Ready</span>
+                    </span>
+                    <span class="flex items-center space-x-1 text-emerald-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-300">
+                        <i class="fab fa-whatsapp text-emerald-600"></i>
+                        <span>WA Gateway: Active</span>
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            
+            <!-- HOME VIEW -->
+            <section id="homeView" class="space-y-6">
+                <!-- HERO BANNER -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                    <div class="max-w-2xl relative z-10 space-y-3">
+                        <span id="heroBadgeText" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-xs tracking-wide border border-amber-300">
+                            Sistem Skrining Karakter & Kompetensi Calon Karyawan
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                            Bergabung Bersama <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-amber-800">PT Minum Rempah Indonesia</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+                            Proses rekrutmen berbasis uji kompetensi F&B, analisis Adab & Akhlak, Psikotes IQ/EQ/SQ, serta pemetaan karakter DISC secara obyektif dan terukur.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- LEFT COLUMN: RULES & INSTRUCTIONS -->
+                    <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-4">
+                        <div class="flex items-center space-x-2.5 text-amber-900 border-b border-amber-200/80 pb-3">
+                            <i class="fas fa-clipboard-check text-xl"></i>
+                            <h3 class="font-black text-base">Ketentuan & Ketelitian Pengerjaan</h3>
+                        </div>
+                        
+                        <div id="candidateRulesDisplay" class="space-y-3 text-xs sm:text-sm font-medium text-slate-700">
+                            <!-- Dynamic Rules Rendered Here -->
+                        </div>
+
+                        <div class="p-3.5 bg-red-50/90 rounded-2xl border border-red-200 text-xs text-red-900 font-medium flex items-start space-x-2.5">
+                            <i class="fas fa-video text-red-600 text-base mt-0.5 shrink-0"></i>
+                            <p><strong>Pengawasan Kamera Aktif:</strong> Saat tes dimulai, kamera depan/webcam akan secara otomatis aktif dan merekam seluruh proses pengerjaan tes Anda sampai selesai sebagai bentuk verifikasi integritas.</p>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: CANDIDATE REGISTRATION FORM -->
+                    <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                        <div class="border-b border-amber-200/80 pb-3">
+                            <h3 class="font-black text-lg text-slate-900">Formulir Pendaftaran Pelamar</h3>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Lengkapi biodata dan unggah foto pas setengah badan terbaru Anda.</p>
+                        </div>
+
+                        <form id="candidateRegForm" onsubmit="handleCandidateStartTest(event)" class="space-y-4">
+                            <!-- PHOTO UPLOAD FIELD -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-800 mb-1">Upload Foto Pas Half-Body (Rapi & Jelas) <span class="text-red-500">*</span></label>
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-20 h-24 rounded-2xl bg-amber-50 border-2 border-dashed border-amber-300 flex items-center justify-center overflow-hidden shrink-0 relative">
+                                        <img id="photoPreviewImg" class="w-full h-full object-cover hidden" alt="Preview Foto">
+                                        <i id="photoPlaceholderIcon" class="fas fa-user text-2xl text-amber-400"></i>
+                                    </div>
+                                    <div class="flex-grow space-y-1.5">
+                                        <input type="file" id="inputPhoto" accept="image/*" required onchange="handlePhotoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-600 cursor-pointer">
+                                        <p class="text-[11px] text-slate-500 font-medium">Format: JPG/PNG, Maks. 3MB. Pakaian rapi/formal.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BASIC BIODATA -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-800 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                                    <input type="text" id="inputFullName" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-800 mb-1">Nomor WhatsApp Aktif <span class="text-red-500">*</span></label>
+                                    <input type="tel" id="inputWhatsapp" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-800 mb-1">Posisi Yang Dilamar <span class="text-red-500">*</span></label>
+                                    <select id="inputPosition" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                        <!-- Rendered dynamically from HR Settings -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-800 mb-1">Pendidikan Terakhir <span class="text-red-500">*</span></label>
+                                    <select id="inputEducation" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                        <!-- Rendered dynamically from HR Settings -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- DYNAMIC CUSTOM SCREENING FIELDS FROM HR -->
+                            <div id="dynamicScreeningFieldsContainer" class="space-y-3 pt-2 border-t border-amber-200/60">
+                                <!-- Rendered dynamically -->
+                            </div>
+
+                            <!-- SUBMIT BUTTON -->
+                            <button type="submit" class="w-full mt-4 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-sm shadow-md shadow-amber-500/30 transition transform active:scale-[0.99] flex items-center justify-center space-x-2">
+                                <i class="fas fa-video text-base mr-1"></i>
+                                <span>IZINKAN KAMERA & MULAI TES SEKARANG</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </section>
+
+            <section id="testView" class="hidden space-y-6">
+                <div class="glass-card rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 sticky top-16 z-30">
+                    <div class="flex items-center space-x-3 w-full sm:w-auto">
+                        <!-- CAMERA LIVE MONITORING BOX -->
+                        <div class="relative w-14 h-14 rounded-2xl bg-slate-900 overflow-hidden border-2 border-red-500 shrink-0 shadow-md">
+                            <video id="webcamTestWidget" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                            <span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span id="testModuleBadge" class="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-300">MODUL 1: ADAB & AKHLAK</span>
+                                <span class="text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded"><i class="fas fa-record-vinyl mr-1 animate-spin"></i>REC</span>
+                            </div>
+                            <h3 id="testCandidateInfo" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">Budi Santoso (Crew)</h3>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4">
+                        <div class="text-right">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase block">Sisa Waktu Modul</span>
+                            <span id="testTimerDisplay" class="text-xl sm:text-2xl font-black text-red-600 font-mono">02:00</span>
+                        </div>
+                        <button onclick="submitCurrentModuleTest()" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs transition border border-slate-700 flex items-center space-x-1.5 shadow-sm">
+                            <span>Lanjut Modul</span>
+                            <i class="fas fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QUESTION CARD CONTAINER -->
+                <div id="testQuestionContainer" class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                    <!-- Dynamic Questions Rendered Here -->
+                </div>
+            </section>
+
+            <section id="testResultView" class="hidden space-y-6 max-w-3xl mx-auto py-6">
+                <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                    <div class="text-center space-y-2">
+                        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto border-4 border-emerald-200">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Tes Seleksi Berhasil Diselesaikan!</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 font-medium">Terima kasih telah mengikuti Rangkaian Uji Kompetensi & Skrining Karakter di PT Minum Rempah Indonesia.</p>
+                    </div>
+
+                    <!-- CANDIDATE SUMMARY CARD -->
+                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3 text-xs font-medium">
+                        <div class="flex justify-between border-b border-slate-200 pb-2">
+                            <span class="text-slate-500">Nomor Registrasi:</span>
+                            <strong id="resCandidateId" class="text-slate-900 font-mono text-xs">MRI-88412</strong>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-200 pb-2">
+                            <span class="text-slate-500">Nama Pelamar:</span>
+                            <strong id="resCandidateName" class="text-slate-900">Budi Santoso</strong>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-200 pb-2">
+                            <span class="text-slate-500">Posisi Dilamar:</span>
+                            <strong id="resCandidatePosition" class="text-amber-900 bg-amber-100 px-2 py-0.5 rounded font-bold">Crew</strong>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-200 pb-2">
+                            <span class="text-slate-500">Video Rekaman Proctoring:</span>
+                            <strong id="resVideoStatusBadge" class="text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Terekam Otomatis <i class="fas fa-check-circle ml-1"></i></strong>
+                        </div>
+
+                        <!-- RECORDED VIDEO PLAYER BOX FOR CANDIDATE -->
+                        <div id="resultVideoBox" class="pt-2 space-y-2">
+                            <label class="block font-bold text-slate-800 text-[11px]"><i class="fas fa-video text-amber-600 mr-1"></i> Putar / Tinjau Ulang Hasil Rekaman Video Tes Anda:</label>
+                            <div class="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-inner flex justify-center p-2">
+                                <video id="resultVideoPlayer" controls class="w-full max-h-64 object-contain rounded-xl"></video>
+                            </div>
+                            <div class="flex justify-end">
+                                <button id="btnDownloadCandidateVideo" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-amber-400 font-bold text-xs transition flex items-center space-x-1.5 shadow-sm active:scale-95">
+                                    <i class="fas fa-download"></i>
+                                    <span>Unduh Video Rekaman (.webm)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-xs font-semibold flex items-center space-x-2">
+                            <i class="fas fa-info-circle text-amber-600"></i>
+                            <span>Jawaban dan video rekaman ujian Anda telah tersimpan secara aman. Silakan kirim laporan konfirmasi ke HRD via WhatsApp.</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <button onclick="sendCandidateFinishWaToHr()" type="button" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition flex items-center justify-center space-x-2">
+                            <i class="fab fa-whatsapp text-lg"></i>
+                            <span>KONFIRMASI SELESAI TES KE HRD VIA WHATSAPP</span>
+                        </button>
+                        <button onclick="navigateTo('homeView')" type="button" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+                            Kembali Ke Halaman Utama
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="hrDashboardView" class="hidden space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+                            <h2 class="text-xl font-black text-slate-900 tracking-tight">Dashboard Evaluasi HRD</h2>
+                            <span class="bg-amber-200 text-amber-950 text-[11px] font-black px-2.5 py-0.5 rounded-full border border-amber-300">PT Minum Rempah Indonesia</span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Pantau hasil seleksi, video pengawasan proctoring, analisis DISC, dan dossier PDF pelamar.</p>
+                    </div>
+
+                    <!-- ACTION BUTTONS TOOLBAR -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openProHireModal()" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs shadow-md shadow-amber-500/20 transition flex items-center space-x-1.5">
+                            <i class="fas fa-paper-plane text-xs"></i>
+                            <span>+ Pro Hire (Undang WA)</span>
+                        </button>
+                        
+                        <button onclick="openHrSettingsModal()" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs transition border border-slate-700 flex items-center space-x-1.5 shadow-sm">
+                            <i class="fas fa-sliders-h text-amber-400"></i>
+                            <span>Pengaturan HR & Skrining</span>
+                        </button>
+
+                        <button onclick="openAppsScriptCodeModal()" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-300 transition flex items-center space-x-1.5">
+                            <i class="fab fa-google-drive text-emerald-600"></i>
+                            <span>Script GSheet</span>
+                        </button>
+
+                        <button onclick="openClearDataModal()" type="button" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs border border-red-200 transition flex items-center space-x-1">
+                            <i class="fas fa-trash-alt"></i>
+                            <span>Hapus Database</span>
+                        </button>
+
+                        <button onclick="handleHrLogout()" type="button" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MATRIX METRICS CARDS -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm space-y-1">
+                        <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Total Pelamar Tes</span>
+                        <h4 id="hrMetricTotal" class="text-2xl font-black text-slate-900">0</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm space-y-1">
+                        <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Rata-rata Skor Adab</span>
+                        <h4 id="hrMetricAdab" class="text-2xl font-black text-amber-600">0%</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm space-y-1">
+                        <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Rekomendasi Lolos</span>
+                        <h4 id="hrMetricPassed" class="text-2xl font-black text-emerald-600">0</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm space-y-1">
+                        <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Status Notifikasi WA</span>
+                        <h4 id="hrMetricWaNotified" class="text-2xl font-black text-emerald-600">0 / 0</h4>
+                    </div>
+                </div>
+
+                <!-- HR MONITORING & RECRUITMENT PIPELINE CENTER -->
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-chart-line text-amber-600 text-lg"></i>
+                            <h3 class="font-black text-base text-slate-900">Monitoring & Pipeline Rekrutmen Real-Time</h3>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500">Pantau progres pengiriman WA & tahapan kandidat</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-medium">
+                        <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-1.5">
+                            <span class="font-black text-amber-900 text-xs uppercase block">Status Kabar WA Lolos</span>
+                            <div class="flex justify-between items-center text-slate-700">
+                                <span>Sudah Di-WA (Dikontak):</span>
+                                <strong id="pipeWaDoneCount" class="text-emerald-700 font-extrabold">0 Pelamar</strong>
+                            </div>
+                            <div class="flex justify-between items-center text-slate-700">
+                                <span>Belum Di-WA (Perlu Action):</span>
+                                <strong id="pipeWaPendingCount" class="text-red-600 font-extrabold">0 Pelamar</strong>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <span class="font-black text-slate-900 text-xs uppercase block">Distribusi Tahapan</span>
+                            <div class="flex justify-between items-center text-slate-700">
+                                <span>Tahap 1 (Tes Online):</span>
+                                <strong id="pipeStage1Count" class="text-slate-900 font-bold">0</strong>
+                            </div>
+                            <div class="flex justify-between items-center text-slate-700">
+                                <span>Tahap Lanjutan (Interview/Trial):</span>
+                                <strong id="pipeStageAdvCount" class="text-amber-900 font-bold">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+                            <span class="font-black text-emerald-900 text-xs uppercase block">Kandidat Pro Hire</span>
+                            <div class="flex justify-between items-center text-slate-700">
+                                <span>Total Diundang Pro Hire:</span>
+                                <strong id="pipeProHireCount" class="text-emerald-800 font-extrabold">0 Pelamar</strong>
+                            </div>
+                            <p class="text-[10px] text-emerald-700">Undangan terkirim via WhatsApp direct link.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CANDIDATE EVALUATION TABLE CONTAINER -->
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-black text-base text-slate-900">Daftar & Hasil Matrix Seleksi Pelamar</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="hrWaFilterSelect" onchange="filterCandidateTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 focus:outline-none">
+                                <option value="ALL">Semua Status WA</option>
+                                <option value="NOTIFIED">Sudah Di-WA</option>
+                                <option value="PENDING">Belum Di-WA</option>
+                            </select>
+                            <input type="text" id="hrSearchInput" onkeyup="filterCandidateTable()" placeholder="Cari nama / posisi / PRO..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none w-full sm:w-56">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 font-extrabold text-slate-500 uppercase tracking-wider text-[10px]">
+                                    <th class="p-3.5">Pelamar</th>
+                                    <th class="p-3.5">Posisi & Edu</th>
+                                    <th class="p-3.5 text-center">Adab</th>
+                                    <th class="p-3.5 text-center">TPA / F&B</th>
+                                    <th class="p-3.5 text-center">Tahap Rekrutmen</th>
+                                    <th class="p-3.5 text-center">Status WA</th>
+                                    <th class="p-3.5 text-center">Status HR</th>
+                                    <th class="p-3.5 text-right">Aksi & Video</th>
+                                </tr>
+                            </thead>
+                            <tbody id="candidateTableBody" class="divide-y divide-slate-100 font-medium text-slate-700">
+                                <!-- Dynamic Candidates Rendered Here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white/80 border-t border-amber-200/60 py-4 text-center text-xs text-slate-500 font-medium">
+            <p>© 2026 PT Minum Rempah Indonesia — Sistem Seleksi & Skrining Karakter Calon Karyawan.</p>
+        </footer>
+    </div>
+
+    <!-- MODAL QUICK VIDEO PLAYER FOR HR TABLE & DOSSIER -->
+    <div id="quickVideoModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 rounded-3xl p-5 sm:p-6 max-w-lg w-full shadow-2xl border-2 border-amber-400 space-y-4 text-white">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-lg">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <div>
+                        <h3 id="quickVidCandidateName" class="font-black text-sm sm:text-base leading-tight text-amber-400">Putar Video Proctoring</h3>
+                        <p id="quickVidCandidateMeta" class="text-[10px] text-slate-400">ID: MRI-00000</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('quickVideoModal')" class="text-slate-400 hover:text-white p-1"><i class="fas fa-times text-xl"></i></button>
+            </div>
+
+            <div class="w-full bg-black rounded-2xl overflow-hidden border border-slate-800 flex justify-center p-2 shadow-inner">
+                <video id="quickVideoPlayerElement" controls autoplay class="w-full max-h-72 object-contain rounded-xl"></video>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+                <span id="quickVidStatusBadge" class="text-[10px] font-bold text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-800 flex items-center space-x-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Firebase Sync OK</span>
+                </span>
+                <button id="btnQuickVideoDownload" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs transition flex items-center space-x-1.5 shadow-md active:scale-95">
+                    <i class="fas fa-download"></i>
+                    <span>Unduh Video (.webm)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 1: HR LOGIN MODAL -->
+    <div id="hrLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-amber-200 space-y-4">
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-xl mx-auto mb-2 shadow-md">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3 class="font-black text-xl text-slate-900">Autentikasi Tim HRD</h3>
+                <p class="text-xs text-slate-500">Masukkan kata sandi otorisasi untuk mengakses area evaluasi HRD.</p>
+            </div>
+
+            <form onsubmit="handleHrLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-800 mb-1">Password Akses HRD</label>
+                    <input type="password" id="hrPasswordInput" required placeholder="Masukkan password akses..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-xs transition shadow-md">
+                    MASUK DASHBOARD HR
+                </button>
+            </form>
+            <button onclick="closeModal('hrLoginModal')" type="button" class="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-600 transition">
+                Batal
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CANDIDATE RECRUITMENT STATUS TRACKER MODAL (ENLARGED FOR MOBILE) -->
+    <div id="candidateTrackerModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border-2 border-amber-300 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-3 text-slate-900">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">
+                        <i class="fas fa-search-location"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-lg leading-tight">Cek Status Progres Lamaran</h3>
+                        <span class="text-xs text-emerald-600 font-bold flex items-center space-x-1 mt-0.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span>Real-Time Firebase Live Sync</span>
+                        </span>
+                    </div>
+                </div>
+                <button onclick="closeModal('candidateTrackerModal')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fas fa-times text-xl"></i></button>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 font-medium">Masukkan nomor WhatsApp atau ID Pelamar Anda untuk melihat status hasil seleksi real-time dari tim HRD.</p>
+
+            <form onsubmit="handleTrackCandidateStatus(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs sm:text-sm font-black text-slate-800 mb-1.5">Nomor WhatsApp / ID Pelamar <span class="text-red-500">*</span></label>
+                    <input type="text" id="trackerInputQuery" required placeholder="Contoh: 081234567890 / MRI-88412" class="w-full px-4 py-3 sm:py-3.5 rounded-2xl border-2 border-amber-300 bg-amber-50/30 text-sm sm:text-base font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:bg-white focus:outline-none">
+                </div>
+                <button type="submit" class="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/25 active:scale-98 transition flex items-center justify-center space-x-2">
+                    <i class="fas fa-search text-base"></i>
+                    <span>CEK STATUS PROGRES SEKARANG</span>
+                </button>
+            </form>
+
+            <div id="trackerResultBox" class="hidden p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-xs sm:text-sm space-y-2.5">
+                <!-- Result rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: PRO HIRE INVITATION DISPATCHER MODAL -->
+    <div id="proHireModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-amber-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-2 text-slate-900">
+                    <i class="fas fa-paper-plane text-amber-600 text-lg"></i>
+                    <h3 class="font-black text-lg">Pro Hire (Undang WA)</h3>
+                </div>
+                <button onclick="closeModal('proHireModal')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times text-lg"></i></button>
+            </div>
+
+            <form onsubmit="handleSendProHireWa(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">Nama Lengkap Pelamar <span class="text-red-500">*</span></label>
+                    <input type="text" id="proHireName" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">Nomor WhatsApp Pelamar <span class="text-red-500">*</span></label>
+                    <input type="tel" id="proHireWhatsapp" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">Posisi Yang Ditawarkan <span class="text-red-500">*</span></label>
+                    <select id="proHirePosition" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 font-bold bg-white focus:outline-none">
+                        <!-- Dynamic options -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">Tautan Aplikasi Web Rekrutmen</label>
+                    <input type="url" id="proHireAppUrl" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 font-mono text-[11px] bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-end space-x-2">
+                    <button onclick="closeModal('proHireModal')" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black shadow-md flex items-center space-x-1.5">
+                        <i class="fab fa-whatsapp text-sm"></i>
+                        <span>Kirim WA Undangan & Rekam Firebase</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: HR SETTINGS & CUSTOM QUESTIONS MANAGER MODAL -->
+    <div id="hrSettingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl border border-amber-200 space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-2 text-slate-900">
+                    <i class="fas fa-sliders-h text-amber-600 text-lg"></i>
+                    <h3 class="font-black text-lg">Pengaturan HR & Skrining</h3>
+                </div>
+                <button onclick="closeModal('hrSettingsModal')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times text-lg"></i></button>
+            </div>
+
+            <!-- SECTION A: BANNER & RULES EDIT -->
+            <div class="space-y-3">
+                <h4 class="font-black text-xs uppercase tracking-wider text-amber-900">1. Nomor WA Official HRD (Penerima Notifikasi)</h4>
+                <input type="tel" id="hrWaNumberInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Contoh: 081234567890">
+
+                <h4 class="font-black text-xs uppercase tracking-wider text-amber-900 pt-2">2. Text Sub-Judul / Badge Banner Beranda</h4>
+                <input type="text" id="hrHeroBadgeInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Sub-judul banner...">
+
+                <h4 class="font-black text-xs uppercase tracking-wider text-amber-900 pt-2">3. Ketentuan & Rules Pengerjaan (Satu per baris)</h4>
+                <textarea id="hrRulesTextarea" rows="3" class="w-full p-3 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none custom-scrollbar" placeholder="Satu aturan per baris..."></textarea>
+            </div>
+
+            <!-- SECTION A2: MANUAL TIMER CONFIGURATION PER MODULE -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-black text-xs uppercase tracking-wider text-amber-900">3B. Pengaturan Timer Pengerjaan Per Modul (Menit)</h4>
+                    <span class="text-[10px] text-amber-800 font-bold"><i class="fas fa-stopwatch mr-1"></i>Manual Timer per Modul</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1 text-[11px]">Modul 1: Adab</label>
+                        <div class="flex items-center space-x-1">
+                            <input type="number" id="timerModAdab" min="1" max="60" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold focus:outline-none text-center" placeholder="2">
+                            <span class="text-[10px] font-bold text-slate-500">Mnt</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1 text-[11px]">Modul 2: F&B / Ops</label>
+                        <div class="flex items-center space-x-1">
+                            <input type="number" id="timerModPosition" min="1" max="60" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold focus:outline-none text-center" placeholder="2">
+                            <span class="text-[10px] font-bold text-slate-500">Mnt</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1 text-[11px]">Modul 3: Visual IQ</label>
+                        <div class="flex items-center space-x-1">
+                            <input type="number" id="timerModVisualIq" min="1" max="60" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold focus:outline-none text-center" placeholder="2">
+                            <span class="text-[10px] font-bold text-slate-500">Mnt</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1 text-[11px]">Modul 4: EQ, SQ & DISC</label>
+                        <div class="flex items-center space-x-1">
+                            <input type="number" id="timerModEqSq" min="1" max="60" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold focus:outline-none text-center" placeholder="2">
+                            <span class="text-[10px] font-bold text-slate-500">Mnt</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION B: RECRUITMENT STAGES MANAGER -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-black text-xs uppercase tracking-wider text-amber-900">4. Tahapan Proses Rekrutmen Perusahaan</h4>
+                    <span class="text-[10px] text-slate-400 font-semibold">Dapat diedit & disesuaikan</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2">
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="newStageInput" placeholder="Nama Tahapan Baru (Contoh: Interview HRD, Trial Outlet, Onboarding)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none">
+                        <button onclick="handleAddRecruitmentStage()" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs shrink-0">
+                            + Tambah Tahap
+                        </button>
+                    </div>
+                </div>
+                <div id="hrStagesListContainer" class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION E1: POSISI DILAMAR MANAGER -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-black text-xs uppercase tracking-wider text-amber-900">5. Dynamic Option "Posisi Yang Dilamar"</h4>
+                    <span class="text-[10px] text-emerald-700 font-bold"><i class="fas fa-briefcase mr-1"></i>Otomatis Muncul di Form Pendaftaran</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="newPositionInput" placeholder="Nama Posisi Baru (Contoh: Barista Senior / Admin Logistik)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none">
+                        <button onclick="handleAddPositionChoice()" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs shrink-0">
+                            + Tambah Posisi
+                        </button>
+                    </div>
+                </div>
+                <div id="hrPositionsListContainer" class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION E2: PENDIDIKAN TERAKHIR MANAGER -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-black text-xs uppercase tracking-wider text-amber-900">6. Dynamic Option "Pendidikan Terakhir"</h4>
+                    <span class="text-[10px] text-emerald-700 font-bold"><i class="fas fa-graduation-cap mr-1"></i>Otomatis Muncul di Form Pendaftaran</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="newEducationInput" placeholder="Opsi Pendidikan (Contoh: SMP / Sertifikasi Profesi)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none">
+                        <button onclick="handleAddEducationChoice()" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs shrink-0">
+                            + Tambah Opsi
+                        </button>
+                    </div>
+                </div>
+                <div id="hrEducationListContainer" class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION E3: STATUS KEPUTUSAN HR MANAGER -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-black text-xs uppercase tracking-wider text-amber-900">7. Dynamic Option "Status Keputusan HR"</h4>
+                    <span class="text-[10px] text-emerald-700 font-bold"><i class="fas fa-user-check mr-1"></i>Otomatis Muncul di Dropdown HR</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="newHrStatusInput" placeholder="Label Status Baru (Contoh: LOLOS TAHAP 1 / TRIAL / DISKUALIFIKASI)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none">
+                        <button onclick="handleAddHrStatusChoice()" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs shrink-0">
+                            + Tambah Status
+                        </button>
+                    </div>
+                </div>
+                <div id="hrStatusListContainer" class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION C: DYNAMIC CUSTOM SCREENING QUESTIONS BUILDER -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-black text-xs uppercase tracking-wider text-amber-900">8. Pertanyaan Skrining Tambahan Form Awal</h4>
+                    <span class="text-[10px] text-slate-400 font-semibold">Otomatis muncul di Form Awal</span>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="newQuestionLabel" placeholder="Judul Pertanyaan (ex: Ekspektasi Gaji / Pengalaman)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none">
+                        <select id="newQuestionType" onchange="toggleNewQuestionOptionsVisibility()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none">
+                            <option value="text">Input Teks Singkat</option>
+                            <option value="select">Dropdown Pilihan</option>
+                        </select>
+                    </div>
+                    <div id="newQuestionOptionsWrapper" class="hidden">
+                        <input type="text" id="newQuestionOptions" placeholder="Pilihan dipisah koma (ex: < 1 Thn, 1-3 Thn, > 3 Thn)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none">
+                    </div>
+                    <button onclick="handleAddCustomQuestion()" type="button" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs transition flex items-center justify-center space-x-1">
+                        <i class="fas fa-plus"></i>
+                        <span>Tambah Pertanyaan Skrining</span>
+                    </button>
+                </div>
+
+                <div id="hrCustomQuestionsList" class="space-y-2 max-h-36 overflow-y-auto custom-scrollbar">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION C2: CUSTOM TEST QUESTIONS & ANSWER KEYS MANAGER -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-black text-xs uppercase tracking-wider text-amber-900">9. Pertanyaan Kustom Soal Tes & Kunci Jawaban (Edit / Hapus / Tambah)</h4>
+                    <span class="text-[10px] text-emerald-700 font-bold"><i class="fas fa-check-double mr-1"></i>Otomatis Menambah Total Nilai Ujian</span>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-2.5 text-xs">
+                    <div id="customTestFormTitle" class="font-black text-slate-900 text-xs flex items-center justify-between">
+                        <span>Form Soal Ujian Baru / Edit</span>
+                        <span id="customEditStatusBadge" class="hidden text-[10px] bg-amber-200 text-amber-950 font-black px-2 py-0.5 rounded">MODE EDITING</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-800 mb-1">Modul Ujian Target</label>
+                            <select id="newTestModCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold bg-white focus:outline-none">
+                                <option value="adab">Modul 1: Adab, Akhlak & Etika Kerja</option>
+                                <option value="position">Modul 2: Kemampuan Dasar / F&B</option>
+                                <option value="visualIq">Modul 3: Logika Visual & IQ</option>
+                                <option value="eqSq">Modul 4: EQ & SQ</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-800 mb-1">Atau Nama Modul Kustom (Opsional)</label>
+                            <input type="text" id="newTestModCategoryCustom" placeholder="Kosongkan jika menggunakan modul standar..." class="w-full px-3 py-2 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Pertanyaan Soal Ujian</label>
+                        <input type="text" id="newTestQuestionText" placeholder="Tuliskan pertanyaan soal ujian..." class="w-full px-3 py-2 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="newTestOpt0" placeholder="Pilihan A *" class="px-3 py-1.5 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                        <input type="text" id="newTestOpt1" placeholder="Pilihan B *" class="px-3 py-1.5 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                        <input type="text" id="newTestOpt2" placeholder="Pilihan C" class="px-3 py-1.5 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                        <input type="text" id="newTestOpt3" placeholder="Pilihan D" class="px-3 py-1.5 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Kunci Jawaban Yang Benar (Otomatis Tambah Nilai) <span class="text-red-500">*</span></label>
+                        <select id="newTestCorrectKey" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 font-black text-emerald-900 focus:outline-none">
+                            <option value="0">Pilihan A (Benar)</option>
+                            <option value="1">Pilihan B (Benar)</option>
+                            <option value="2">Pilihan C (Benar)</option>
+                            <option value="3">Pilihan D (Benar)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center space-x-2 pt-1">
+                        <button id="btnSaveCustomTestQuestion" onclick="handleAddOrUpdateCustomTestQuestion()" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs transition flex items-center justify-center space-x-1.5 shadow-sm">
+                            <i class="fas fa-save"></i>
+                            <span id="btnSaveCustomTestText">Simpan Soal Ujian & Kunci Jawaban</span>
+                        </button>
+                        <button id="btnCancelCustomTestEdit" onclick="cancelEditCustomTestQuestion()" type="button" class="hidden px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs shrink-0">
+                            Batal Edit
+                        </button>
+                    </div>
+                </div>
+
+                <div id="hrCustomTestQuestionsList" class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION D: GSHEET WEBHOOK URL -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+                <h4 class="font-black text-xs uppercase tracking-wider text-amber-900">10. Webhook URL Google Apps Script</h4>
+                <input type="url" id="gsheetWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-2">
+                <button onclick="closeModal('hrSettingsModal')" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Batal</button>
+                <button onclick="handleSaveHrSettings()" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs shadow-md transition">Simpan Pengaturan Ke Cloud Firebase</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: STAGE INVITATION WHATSAPP DISPATCHER MODAL -->
+    <div id="stageWaModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-amber-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-2 text-slate-900">
+                    <i class="fab fa-whatsapp text-emerald-600 text-2xl"></i>
+                    <div>
+                        <h3 class="font-black text-base">Kirim Undangan Tahapan WA</h3>
+                        <p id="stageWaCandidateName" class="text-xs text-amber-800 font-bold">Budi Santoso (Crew)</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('stageWaModal')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times text-lg"></i></button>
+            </div>
+
+            <form onsubmit="handleSendStageWaInvitation(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">Pilih Tahapan Rekrutmen</label>
+                    <select id="stageWaSelect" onchange="generateStageWaPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold bg-white focus:outline-none">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Jadwal Tanggal & Jam</label>
+                        <input type="text" id="stageWaDateTime" oninput="generateStageWaPreview()" placeholder="Contoh: Senin, 15 Ags 2026 / Jam 09.00 WIB" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Lokasi / Tautan Online</label>
+                        <input type="text" id="stageWaLocation" oninput="generateStageWaPreview()" placeholder="Contoh: Outlet MRI Central / Google Meet" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-medium focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">Preview Pesan WhatsApp Auto-Generate</label>
+                    <textarea id="stageWaPreviewText" rows="6" readonly class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] leading-relaxed text-slate-800 focus:outline-none custom-scrollbar"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
+                    <button onclick="closeModal('stageWaModal')" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black shadow-md flex items-center space-x-1.5">
+                        <i class="fab fa-whatsapp text-sm"></i>
+                        <span>Kirim WA Undangan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 6: FULL CANDIDATE DETAIL & PDF DOSSIER PREVIEW MODAL -->
+    <div id="candidateDetailModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-3xl p-4 sm:p-8 max-w-3xl w-full shadow-2xl border border-amber-200 space-y-5 max-h-[92vh] overflow-y-auto custom-scrollbar">
+            
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 no-print">
+                <h3 class="font-black text-lg text-slate-900">Berkas Dossier Seleksi Pelamar</h3>
+                <div class="flex items-center space-x-2">
+                    <button onclick="downloadCandidatePdf()" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs shadow-md transition flex items-center space-x-1.5">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>Unduh PDF Dossier</span>
+                    </button>
+                    <button onclick="closeModal('candidateDetailModal')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fas fa-times text-lg"></i></button>
+                </div>
+            </div>
+
+            <!-- PDF PRINTABLE CONTAINER -->
+            <div id="pdfPrintContainer" class="p-4 sm:p-6 bg-white space-y-5 rounded-2xl border border-slate-200 text-xs text-slate-800" style="max-width: 100%; box-sizing: border-box;">
+                <!-- PDF HEADER -->
+                <div class="flex items-center justify-between border-b-2 border-amber-500 pb-3" style="page-break-inside: avoid;">
+                    <div class="flex items-center space-x-3">
+                        <div id="pdfCandidatePhoto" class="w-16 h-20 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
+                            <!-- Photo rendered dynamically -->
+                        </div>
+                        <div>
+                            <h2 id="pdfCandidateName" class="text-lg font-black text-slate-900 leading-tight">Budi Santoso</h2>
+                            <p id="pdfCandidateMeta" class="text-xs font-bold text-amber-800">Crew • SMA/SMK • WA: 081234567890</p>
+                            <p id="pdfCandidateId" class="text-[10px] font-mono text-slate-400 mt-0.5">ID: MRI-99212 • Waktu: 08/08/2026</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="bg-amber-100 text-amber-950 font-black text-[10px] px-2.5 py-1 rounded-full border border-amber-300 block mb-1">PT Minum Rempah Indonesia</span>
+                        <span id="pdfFitScoreBadge" class="text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Fit Score: 88%</span>
+                    </div>
+                </div>
+
+                <!-- BIODATA GRID -->
+                <div class="space-y-1.5" style="page-break-inside: avoid;">
+                    <h4 class="font-black text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1">Biodata Lengkap Pelamar</h4>
+                    <div id="pdfCandidateBiodataGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-[11px] font-medium">
+                        <!-- Dynamic -->
+                    </div>
+                </div>
+
+                <!-- DYNAMIC CUSTOM SCREENING ANSWERS -->
+                <div id="pdfCustomAnswersBox" class="space-y-1.5" style="page-break-inside: avoid;">
+                    <h4 class="font-black text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1">Hasil Skrining & Informasi Tambahan HR</h4>
+                    <div id="pdfCustomAnswersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-amber-50/60 p-3 rounded-xl border border-amber-200 text-[11px] font-medium">
+                        <!-- Dynamic custom QA -->
+                    </div>
+                </div>
+
+                <!-- HR PROCTORING VIDEO PLAYER IN DOSSIER -->
+                <div class="space-y-1.5 no-print" style="page-break-inside: avoid;">
+                    <h4 class="font-black text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1 flex items-center justify-between">
+                        <span><i class="fas fa-video text-amber-600 mr-1"></i> Video Rekaman Ujian Proctoring Kamera</span>
+                        <span id="pdfVideoStatusBadge" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">TEREKAM</span>
+                    </h4>
+                    <div id="pdfVideoPlayerContainer" class="p-3 bg-slate-900 rounded-2xl flex flex-col items-center justify-center space-y-2">
+                        <video id="pdfDossierVideoPlayer" controls class="w-full max-h-56 object-contain rounded-xl"></video>
+                        <button id="pdfDossierVideoDownloadBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black flex items-center space-x-1.5 shadow-sm transition active:scale-95">
+                            <i class="fas fa-download"></i>
+                            <span>Unduh Video Rekaman WebM</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SCORE MATRIX BREAKDOWN -->
+                <div class="space-y-1.5" style="page-break-inside: avoid;">
+                    <h4 class="font-black text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1">Matrix Evaluasi Kompetensi, Psikotes & Profile DISC</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-[11px]">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-[9px] text-slate-400 block font-bold">ADAB & AKHLAK</span>
+                            <strong id="scoreAdabVal" class="text-xs font-black text-slate-900">90%</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-[9px] text-slate-400 block font-bold">TPA / F&B OPS</span>
+                            <strong id="scoreMathVal" class="text-xs font-black text-slate-900">85%</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-[9px] text-slate-400 block font-bold">VISUAL IQ</span>
+                            <strong id="scoreIqVal" class="text-xs font-black text-slate-900">80%</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-[9px] text-slate-400 block font-bold">EQ / SQ</span>
+                            <strong id="scoreEqVal" class="text-xs font-black text-slate-900">88%</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 col-span-2 sm:col-span-1">
+                            <span class="text-[9px] text-amber-800 block font-bold">DISC PROFILE</span>
+                            <strong id="scoreDiscVal" class="text-[10px] font-black text-amber-950 block leading-tight">STEADY</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RADAR CHART -->
+                <div class="space-y-1.5" style="page-break-inside: avoid;">
+                    <h4 class="font-black text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1">Pemetaan Radar Talenta</h4>
+                    <div class="w-full h-52 flex justify-center items-center">
+                        <canvas id="pdfRadarChartCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- DETAILED TEST ANSWERS BREAKDOWN FOR HR -->
+                <div id="pdfDetailedAnswersBox" class="space-y-1.5" style="page-break-inside: avoid;">
+                    <h4 class="font-black text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1">Rincian Lembar Jawaban Ujian Pelamar</h4>
+                    <div id="pdfDetailedAnswersContainer" class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200 font-medium text-[11px] max-h-48 overflow-y-auto custom-scrollbar">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- HR DECISION & NOTES -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3" style="page-break-inside: avoid;">
+                    <div>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase block">Tahap Rekrutmen & Status HRD</span>
+                        <div class="flex items-center space-x-2 mt-0.5">
+                            <span id="pdfHrStageBadge" class="text-[10px] font-black text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-300">Tahap 1: Tes Online</span>
+                            <strong id="pdfHrDecisionBadge" class="text-xs font-black text-emerald-700">DITERIMA / LOLOS SELEKSI</strong>
+                        </div>
+                    </div>
+                    <div class="no-print flex items-center space-x-2">
+                        <button onclick="openStageWaModalForSelectedCandidate()" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center space-x-1 shadow-sm">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>Kirim WA Undangan</span>
+                        </button>
+                        <select id="hrStatusOverrideSelect" onchange="handleOverrideCandidateStatus(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL 7: GOOGLE APPS SCRIPT CODE MODAL -->
+    <div id="appsScriptCodeModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl border border-amber-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-black text-lg text-slate-900">Kode Google Apps Script (Auto Sync GSheet)</h3>
+                <button onclick="closeModal('appsScriptCodeModal')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">Salin kode di bawah ini ke menu <strong>Extensions > Apps Script</strong> pada Google Spreadsheet Anda.</p>
+            
+            <textarea id="appsScriptCodeTextarea" readonly class="w-full h-56 p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[11px] leading-relaxed custom-scrollbar focus:outline-none"></textarea>
+            
+            <button onclick="copyAppsScriptCode()" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs transition">
+                <i class="fas fa-copy mr-1.5"></i> Salin Kode Apps Script
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 8: CLEAR DATA CONFIRMATION MODAL -->
+    <div id="clearDataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-red-200 space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="font-black text-xl text-slate-900">Bersihkan Database Firebase?</h3>
+            <p class="text-xs text-slate-500 font-medium">Data kandidat di Firebase akan dihapus untuk menghemat ruang. Data yang telah tersinkronisasi ke Google Sheets <strong>TETAP AMAN</strong>.</p>
+            
+            <div class="flex items-center space-x-2 pt-2">
+                <button onclick="closeModal('clearDataModal')" type="button" class="w-1/2 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Batal</button>
+                <button onclick="confirmClearAllCandidatesData()" type="button" class="w-1/2 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs shadow-md">Ya, Hapus Firebase</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // GLOBAL WEBCAM PROCTORING CONTROLLER & STATE
+        window.webcamStream = null;
+        window.mediaRecorder = null;
+        window.recordedChunks = [];
+        window.candidateVideoStore = window.candidateVideoStore || {};
+
+        // Convert Base64 Data URL to Blob Object
+        window.dataURLtoBlob = function(dataurl) {
+            if (!dataurl || typeof dataurl !== 'string') return null;
+            if (!dataurl.startsWith('data:')) return null;
+            try {
+                const arr = dataurl.split(',');
+                const mimeMatch = arr[0].match(/:(.*?);/);
+                const mime = mimeMatch ? mimeMatch[1] : 'video/webm';
+                const bstr = atob(arr[1]);
+                let n = bstr.length;
+                const u8arr = new Uint8Array(n);
+                while (n--) {
+                    u8arr[n] = bstr.charCodeAt(n);
+                }
+                return new Blob([u8arr], { type: mime });
+            } catch (e) {
+                console.error("Error converting Data URL to Blob:", e);
+                return null;
+            }
+        };
+
+        // Convert candidate video data into a browser-playable Blob URL
+        window.getPlayableVideoUrl = function(cand) {
+            if (!cand) return null;
+            
+            // Return cached Blob URL if available in memory
+            if (window.candidateVideoStore && window.candidateVideoStore[cand.id]) {
+                const cached = window.candidateVideoStore[cand.id];
+                if (cached && cached.startsWith('blob:')) return cached;
+            }
+
+            const raw = cand.videoDataUrl || cand.videoUrl;
+            if (!raw) return null;
+
+            if (raw.startsWith('blob:')) {
+                if (!window.candidateVideoStore) window.candidateVideoStore = {};
+                window.candidateVideoStore[cand.id] = raw;
+                return raw;
+            }
+
+            if (raw.startsWith('data:')) {
+                const blob = window.dataURLtoBlob(raw);
+                if (blob) {
+                    const blobUrl = URL.createObjectURL(blob);
+                    if (!window.candidateVideoStore) window.candidateVideoStore = {};
+                    window.candidateVideoStore[cand.id] = blobUrl;
+                    return blobUrl;
+                }
+            }
+            return null;
+        };
+
+        // Programmatic download handler for video recordings
+        window.downloadCandidateVideo = function(candId) {
+            const cand = (window.allCandidates || []).find(c => c.id === candId) || window.activeCandidate;
+            if (!cand) {
+                window.showToastNotification("Data kandidat tidak ditemukan.", true);
+                return;
+            }
+
+            const videoUrl = window.getPlayableVideoUrl(cand);
+            if (!videoUrl) {
+                window.showToastNotification("Video rekaman tidak tersedia untuk diunduh.", true);
+                return;
+            }
+
+            let ext = 'webm';
+            const raw = cand.videoDataUrl || '';
+            if (raw.includes('video/mp4')) {
+                ext = 'mp4';
+            }
+
+            const a = document.createElement('a');
+            a.href = videoUrl;
+            a.download = `Proctoring_${cand.id}_${(cand.name || 'Pelamar').replace(/\s+/g, '_')}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.showToastNotification("Mengunduh video rekaman proctoring...");
+        };
+
+        window.initWebcamRecording = async function() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 5 }, facingMode: "user" }, 
+                    audio: true 
+                });
+
+                window.webcamStream = stream;
+
+                // Bind to hidden stream & test header live widget
+                const hiddenVid = document.getElementById('webcamHiddenPreview');
+                const widgetVid = document.getElementById('webcamTestWidget');
+                if (hiddenVid) hiddenVid.srcObject = stream;
+                if (widgetVid) widgetVid.srcObject = stream;
+
+                // Show REC indicator in header bar
+                const badge = document.getElementById('camStatusHeaderBadge');
+                if (badge) {
+                    badge.classList.remove('hidden');
+                    badge.classList.add('flex');
+                }
+
+                // Start MediaRecorder with cross-browser mimeType fallback & low bitrate
+                window.recordedChunks = [];
+                let options = { videoBitsPerSecond: 30000 };
+                if (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')) {
+                    options.mimeType = 'video/webm;codecs=vp8,opus';
+                } else if (MediaRecorder.isTypeSupported('video/webm')) {
+                    options.mimeType = 'video/webm';
+                } else if (MediaRecorder.isTypeSupported('video/mp4')) {
+                    options.mimeType = 'video/mp4';
+                }
+
+                window.mediaRecorder = new MediaRecorder(stream, options);
+
+                window.mediaRecorder.ondataavailable = function(event) {
+                    if (event.data && event.data.size > 0) {
+                        window.recordedChunks.push(event.data);
+                    }
+                };
+
+                window.mediaRecorder.start(1000); // Capture chunks every 1 sec
+                console.log("Webcam proctoring recording started...");
+                return true;
+            } catch (err) {
+                console.warn("Camera access permission denied or unavailable:", err);
+                window.showToastNotification("Peringatan: Kamera tidak diaktifkan. Harap izinkan akses kamera untuk verifikasi.", true);
+                return false;
+            }
+        };
+
+        window.stopWebcamRecording = function() {
+            return new Promise((resolve) => {
+                const badge = document.getElementById('camStatusHeaderBadge');
+                if (badge) {
+                    badge.classList.add('hidden');
+                    badge.classList.remove('flex');
+                }
+
+                if (window.mediaRecorder && window.mediaRecorder.state !== 'inactive') {
+                    window.mediaRecorder.onstop = () => {
+                        const mimeType = window.mediaRecorder.mimeType || 'video/webm';
+                        const blob = new Blob(window.recordedChunks, { type: mimeType });
+                        const videoUrl = URL.createObjectURL(blob);
+                        
+                        // Stop all camera tracks
+                        if (window.webcamStream) {
+                            window.webcamStream.getTracks().forEach(track => track.stop());
+                        }
+
+                        // Convert blob to Base64 data URL for Firebase Firestore persistence
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            resolve({ blob, videoUrl, dataUrl: reader.result });
+                        };
+                        reader.readAsDataURL(blob);
+                    };
+                    window.mediaRecorder.stop();
+                } else {
+                    if (window.webcamStream) {
+                        window.webcamStream.getTracks().forEach(track => track.stop());
+                    }
+                    resolve({ blob: null, videoUrl: null, dataUrl: null });
+                }
+            });
+        };
+
+        // GLOBAL UTILITY & NAVIGATION HELPERS
+        window.openModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('hidden');
+                if (modalId === 'proHireModal') {
+                    const urlInput = document.getElementById('proHireAppUrl');
+                    if (urlInput) urlInput.value = window.location.href;
+                }
+            }
+        };
+
+        window.closeModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        };
+
+        window.navigateTo = function(viewId) {
+            const views = ['homeView', 'testView', 'testResultView', 'hrDashboardView'];
+            views.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(viewId);
+            if (target) {
+                target.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+
+        window.showToastNotification = function(msg, isError = false) {
+            let toast = document.getElementById('globalToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'globalToast';
+                toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl shadow-2xl font-bold text-xs transition-all duration-300 transform translate-y-10 opacity-0 flex items-center space-x-2';
+                document.body.appendChild(toast);
+            }
+            toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl shadow-2xl font-bold text-xs transition-all duration-300 transform translate-y-0 opacity-100 flex items-center space-x-2 ${isError ? 'bg-red-600 text-white' : 'bg-slate-900 text-amber-400 border border-amber-400/40'}`;
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> <span>${msg}</span>`;
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3500);
+        };
+
+        // LIVE REAL-TIME CLOCK UPDATER
+        window.startLiveClock = function() {
+            const clockEl = document.getElementById('headerLiveDateTime');
+            if (!clockEl) return;
+            const updateClock = () => {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const dateStr = now.toLocaleDateString('id-ID', options);
+                const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                clockEl.innerText = `${dateStr} • ${timeStr} WIB`;
+            };
+            updateClock();
+            setInterval(updateClock, 1000);
+        };
+
+        // CANDIDATE STATUS TRACKER
+        window.handleTrackCandidateStatus = function(e) {
+            if (e) e.preventDefault();
+            const query = document.getElementById('trackerInputQuery')?.value.trim().toLowerCase();
+            const resultBox = document.getElementById('trackerResultBox');
+            if (!query || !resultBox) return;
+
+            const candidates = window.allCandidates || [];
+            const cleanQuery = query.replace(/[^a-z0-9]/gi, '');
+            
+            const cand = candidates.find(c => {
+                const cId = (c.id || '').toLowerCase();
+                const cWa = (c.wa || '').replace(/[^0-9]/g, '');
+                const cName = (c.name || '').toLowerCase();
+                return cId.includes(query) || cWa.includes(cleanQuery) || cName.includes(query);
+            });
+
+            resultBox.classList.remove('hidden');
+
+            if (cand) {
+                resultBox.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center border-b border-amber-200 pb-1.5">
+                            <strong class="text-slate-900 font-extrabold text-sm">${cand.name}</strong>
+                            <span class="bg-amber-200 text-amber-950 font-black text-[10px] px-2 py-0.5 rounded">${cand.id}</span>
+                        </div>
+                        <p class="text-slate-700"><strong>Posisi:</strong> ${cand.position}</p>
+                        <p class="text-slate-700"><strong>Tahapan Saat Ini:</strong> <span class="text-amber-900 font-bold">${cand.currentStage || 'Tahap 1: Tes Online'}</span></p>
+                        <p class="text-slate-700"><strong>Status Keputusan HR:</strong> <span class="px-2 py-0.5 rounded font-extrabold ${cand.hrDecision === 'DITERIMA' ? 'bg-emerald-100 text-emerald-800' : cand.hrDecision === 'TIDAK DITERIMA' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900'}">${cand.hrDecision || 'MENUNGGU REVIU'}</span></p>
+                        <p class="text-[10px] text-slate-500 font-medium pt-1">Diperbarui: ${cand.waNotifiedAt || cand.timestamp || 'Baru Saja'}</p>
+                    </div>
+                `;
+            } else {
+                resultBox.innerHTML = `
+                    <div class="text-center py-2">
+                        <p class="text-red-600 font-bold text-xs">Data lamaran tidak ditemukan.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Pastikan memasukkan No. WhatsApp (contoh: 0812...) atau ID Pelamar (contoh: MRI-XXXXX) dengan benar.</p>
+                    </div>
+                `;
+            }
+        };
+
+        // HR LOGIN & LOGOUT
+        window.handleHrLogin = function(e) {
+            if (e) e.preventDefault();
+            const passwordInput = document.getElementById('hrPasswordInput')?.value.trim();
+            if (passwordInput === 'mri2026') {
+                window.closeModal('hrLoginModal');
+                const passEl = document.getElementById('hrPasswordInput');
+                if (passEl) passEl.value = '';
+                
+                window.navigateTo('hrDashboardView');
+                window.showToastNotification("Berhasil masuk ke Dashboard HRD!");
+                
+                if (typeof window.renderCandidateTable === 'function') window.renderCandidateTable();
+                if (typeof window.updateHrDashboardMetrics === 'function') window.updateHrDashboardMetrics();
+            } else {
+                window.showToastNotification("Password Akses HRD salah!", true);
+            }
+        };
+
+        window.handleHrLogout = function() {
+            window.navigateTo('homeView');
+            window.showToastNotification("Anda telah keluar dari Area HRD.");
+        };
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCsFQ5T4_4Aj-J0CUrwOYxkxNy-BtrRThY",
+            authDomain: "mrihiringtool.firebaseapp.com",
+            projectId: "mrihiringtool",
+            storageBucket: "mrihiringtool.firebasestorage.app",
+            messagingSenderId: "147625875625",
+            appId: "1:147625875625:web:7285746552a9701d8831b8",
+            measurementId: "G-D3K7EL2MKC"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mri-hiring-system';
+
+        window.db = db;
+        window.auth = auth;
+        window.appId = appId;
+        window.setDoc = setDoc;
+        window.doc = doc;
+        window.deleteDoc = deleteDoc;
+
+        // SANITIZE PAYLOAD TO PREVENT FIRESTORE UNDEFINED EXCEPTIONS
+        window.cleanForFirestore = function(obj) {
+            if (obj === null || typeof obj !== 'object') return obj;
+            if (Array.isArray(obj)) return obj.map(window.cleanForFirestore);
+            const cleanObj = {};
+            for (const key in obj) {
+                if (obj[key] !== undefined) {
+                    cleanObj[key] = window.cleanForFirestore(obj[key]);
+                }
+            }
+            return cleanObj;
+        };
+
+        // AUTH & REALTIME LISTENERS INITIALIZATION
+        window.firebaseAuthPromise = (async function initFirebaseConnection() {
+            try {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    console.log("Firebase Auth Connected User:", auth.currentUser?.uid);
+                } catch (authErr) {
+                    console.warn("Firebase Auth notice:", authErr.message);
+                }
+
+                // DEFAULT DYNAMIC OPTIONS
+                const defaultPositions = ['Crew (Barista / Kasir / Kitchen)', 'Kapten Shift Outlet', 'Supervisor Outlet', 'Manager Operasional F&B', 'Lainnya (HQ / Support)'];
+                const defaultEducation = ['SMA / SMK / Sederajat', 'Diploma (D3)', 'Sarjana (S1 / D4)', 'Magister (S2)', 'Lainnya'];
+                const defaultHrStatus = ['MENUNGGU REVIU', 'DITERIMA', 'TIDAK DITERIMA', 'HOLD / CADANGAN', 'DIUNDANG PRO HIRE'];
+
+                // 1. LISTEN TO HR SETTINGS (CONFIG)
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                onSnapshot(settingsRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (data.hrWaNumber) window.mriHrWaNumber = data.hrWaNumber;
+                        if (data.heroBadgeText) window.mriHeroBadgeText = data.heroBadgeText;
+                        if (data.rulesList) window.mriRulesList = data.rulesList;
+                        if (data.recruitmentStages) window.mriRecruitmentStages = data.recruitmentStages;
+                        if (data.positionsList) window.mriPositionsList = data.positionsList;
+                        if (data.educationList) window.mriEducationList = data.educationList;
+                        if (data.hrStatusList) window.mriHrStatusList = data.hrStatusList;
+                        if (data.customQuestions) window.mriCustomQuestions = data.customQuestions;
+                        if (data.customTestQuestions) window.mriCustomTestQuestions = data.customTestQuestions;
+                        if (data.moduleTimers) window.mriModuleTimers = data.moduleTimers;
+                        if (data.gsheetWebhook) window.mriGsheetWebhook = data.gsheetWebhook;
+
+                        // Ensure defaults if empty
+                        if (!window.mriPositionsList || window.mriPositionsList.length === 0) window.mriPositionsList = defaultPositions;
+                        if (!window.mriEducationList || window.mriEducationList.length === 0) window.mriEducationList = defaultEducation;
+                        if (!window.mriHrStatusList || window.mriHrStatusList.length === 0) window.mriHrStatusList = defaultHrStatus;
+
+                        // Update UI Status Indicators
+                        const gsheetTextEl = document.getElementById('gsheetStatusText');
+                        if (gsheetTextEl) {
+                            gsheetTextEl.innerText = window.mriGsheetWebhook ? "GSheet Webhook: Connected" : "GSheet Webhook: Ready";
+                        }
+
+                        const badgeEl = document.getElementById('heroBadgeText');
+                        if (badgeEl && window.mriHeroBadgeText) badgeEl.innerText = window.mriHeroBadgeText;
+
+                        if (typeof window.renderCandidateRulesDisplay === 'function') window.renderCandidateRulesDisplay();
+                        if (typeof window.renderDynamicScreeningFields === 'function') window.renderDynamicScreeningFields();
+                        if (typeof window.renderAllDynamicOptionDropdowns === 'function') window.renderAllDynamicOptionDropdowns();
+                    } else {
+                        window.mriPositionsList = defaultPositions;
+                        window.mriEducationList = defaultEducation;
+                        window.mriHrStatusList = defaultHrStatus;
+                        if (typeof window.renderAllDynamicOptionDropdowns === 'function') window.renderAllDynamicOptionDropdowns();
+                    }
+                }, (err) => console.error("Settings snapshot error:", err));
+
+                // 2. LISTEN TO CANDIDATES COLLECTION
+                const candColRef = collection(db, 'artifacts', appId, 'public', 'data', 'candidates');
+                onSnapshot(candColRef, (snapshot) => {
+                    const candMap = new Map();
+                    snapshot.forEach((docSnap) => {
+                        candMap.set(docSnap.id, { ...docSnap.data(), id: docSnap.id });
+                    });
+
+                    const candList = Array.from(candMap.values());
+                    candList.sort((a, b) => (b.timestampRaw || 0) - (a.timestampRaw || 0));
+
+                    window.allCandidates = candList;
+                    if (typeof window.renderCandidateTable === 'function') window.renderCandidateTable();
+                    if (typeof window.updateHrDashboardMetrics === 'function') window.updateHrDashboardMetrics();
+                }, (err) => console.error("Candidates snapshot error:", err));
+
+            } catch (err) {
+                console.error("Firebase init failed:", err);
+            }
+        })();
+    </script>
+
+    <script>
+        // HR SETTINGS MANAGEMENT: POSITIONS, EDUCATION, HR STATUS, STAGES, & QUESTIONS
+        window.mriPositionsList = ['Crew (Barista / Kasir / Kitchen)', 'Kapten Shift Outlet', 'Supervisor Outlet', 'Manager Operasional F&B', 'Lainnya (HQ / Support)'];
+        window.mriEducationList = ['SMA / SMK / Sederajat', 'Diploma (D3)', 'Sarjana (S1 / D4)', 'Magister (S2)', 'Lainnya'];
+        window.mriHrStatusList = ['MENUNGGU REVIU', 'DITERIMA', 'TIDAK DITERIMA', 'HOLD / CADANGAN', 'DIUNDANG PRO HIRE'];
+
+        window.renderAllDynamicOptionDropdowns = function() {
+            // Render Position Dropdowns
+            const posSelect = document.getElementById('inputPosition');
+            const proHirePosSelect = document.getElementById('proHirePosition');
+            const positions = window.mriPositionsList || [];
+
+            const posOptionsHtml = `<option value="">-- Pilih Posisi --</option>` + positions.map(p => `<option value="${p}">${p}</option>`).join('');
+            if (posSelect) posSelect.innerHTML = posOptionsHtml;
+            if (proHirePosSelect) proHirePosSelect.innerHTML = positions.map(p => `<option value="${p}">${p}</option>`).join('');
+
+            // Render Education Dropdowns
+            const eduSelect = document.getElementById('inputEducation');
+            const educations = window.mriEducationList || [];
+            if (eduSelect) {
+                eduSelect.innerHTML = `<option value="">-- Pilih Pendidikan --</option>` + educations.map(e => `<option value="${e}">${e}</option>`).join('');
+            }
+
+            // Render HR Status Override & Filter Dropdowns
+            const hrOverrideSelect = document.getElementById('hrStatusOverrideSelect');
+            const hrStatuses = window.mriHrStatusList || [];
+            if (hrOverrideSelect) {
+                const curVal = hrOverrideSelect.value;
+                hrOverrideSelect.innerHTML = hrStatuses.map(s => `<option value="${s}">${s}</option>`).join('');
+                if (curVal && hrStatuses.includes(curVal)) hrOverrideSelect.value = curVal;
+            }
+        };
+
+        // SECTION E1: POSITIONS MANAGER
+        window.renderHrPositionsList = function() {
+            const container = document.getElementById('hrPositionsListContainer');
+            if (!container) return;
+            const items = window.mriPositionsList || [];
+
+            if (items.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada posisi ditambahkan.</p>`;
+                return;
+            }
+
+            container.innerHTML = items.map((p, i) => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-800">${i + 1}. ${p}</span>
+                    <div class="flex items-center space-x-1">
+                        <button onclick="handleEditPositionChoice(${i})" type="button" class="text-amber-700 hover:text-amber-900 px-2 py-0.5 font-bold text-[11px] bg-amber-50 rounded border border-amber-200">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button onclick="handleDeletePositionChoice(${i})" type="button" class="text-red-500 hover:text-red-700 px-2 py-0.5 font-bold text-[11px] bg-red-50 rounded border border-red-200">
+                            <i class="fas fa-trash-alt"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.handleAddPositionChoice = function() {
+            const input = document.getElementById('newPositionInput');
+            const val = input?.value.trim();
+            if (!val) {
+                window.showToastNotification("Nama posisi baru wajib diisi!", true);
+                return;
+            }
+            if (!window.mriPositionsList) window.mriPositionsList = [];
+            window.mriPositionsList.push(val);
+            input.value = '';
+            window.renderHrPositionsList();
+            window.renderAllDynamicOptionDropdowns();
+            window.showToastNotification("Posisi baru berhasil ditambahkan!");
+        };
+
+        window.handleEditPositionChoice = function(index) {
+            if (!window.mriPositionsList || index < 0 || index >= window.mriPositionsList.length) return;
+            const curVal = window.mriPositionsList[index];
+            const newVal = prompt("Edit Nama Posisi Dilamar:", curVal);
+            if (newVal && newVal.trim().length > 0) {
+                window.mriPositionsList[index] = newVal.trim();
+                window.renderHrPositionsList();
+                window.renderAllDynamicOptionDropdowns();
+                window.showToastNotification("Posisi berhasil diperbarui!");
+            }
+        };
+
+        window.handleDeletePositionChoice = function(index) {
+            if (window.mriPositionsList && index >= 0 && index < window.mriPositionsList.length) {
+                window.mriPositionsList.splice(index, 1);
+                window.renderHrPositionsList();
+                window.renderAllDynamicOptionDropdowns();
+                window.showToastNotification("Posisi berhasil dihapus!");
+            }
+        };
+
+        // SECTION E2: EDUCATION MANAGER
+        window.renderHrEducationList = function() {
+            const container = document.getElementById('hrEducationListContainer');
+            if (!container) return;
+            const items = window.mriEducationList || [];
+
+            if (items.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada opsi pendidikan ditambahkan.</p>`;
+                return;
+            }
+
+            container.innerHTML = items.map((e, i) => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-800">${i + 1}. ${e}</span>
+                    <div class="flex items-center space-x-1">
+                        <button onclick="handleEditEducationChoice(${i})" type="button" class="text-amber-700 hover:text-amber-900 px-2 py-0.5 font-bold text-[11px] bg-amber-50 rounded border border-amber-200">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button onclick="handleDeleteEducationChoice(${i})" type="button" class="text-red-500 hover:text-red-700 px-2 py-0.5 font-bold text-[11px] bg-red-50 rounded border border-red-200">
+                            <i class="fas fa-trash-alt"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.handleAddEducationChoice = function() {
+            const input = document.getElementById('newEducationInput');
+            const val = input?.value.trim();
+            if (!val) {
+                window.showToastNotification("Nama opsi pendidikan wajib diisi!", true);
+                return;
+            }
+            if (!window.mriEducationList) window.mriEducationList = [];
+            window.mriEducationList.push(val);
+            input.value = '';
+            window.renderHrEducationList();
+            window.renderAllDynamicOptionDropdowns();
+            window.showToastNotification("Opsi pendidikan berhasil ditambahkan!");
+        };
+
+        window.handleEditEducationChoice = function(index) {
+            if (!window.mriEducationList || index < 0 || index >= window.mriEducationList.length) return;
+            const curVal = window.mriEducationList[index];
+            const newVal = prompt("Edit Opsi Pendidikan Terakhir:", curVal);
+            if (newVal && newVal.trim().length > 0) {
+                window.mriEducationList[index] = newVal.trim();
+                window.renderHrEducationList();
+                window.renderAllDynamicOptionDropdowns();
+                window.showToastNotification("Opsi pendidikan berhasil diperbarui!");
+            }
+        };
+
+        window.handleDeleteEducationChoice = function(index) {
+            if (window.mriEducationList && index >= 0 && index < window.mriEducationList.length) {
+                window.mriEducationList.splice(index, 1);
+                window.renderHrEducationList();
+                window.renderAllDynamicOptionDropdowns();
+                window.showToastNotification("Opsi pendidikan berhasil dihapus!");
+            }
+        };
+
+        // SECTION E3: HR STATUS MANAGER
+        window.renderHrStatusList = function() {
+            const container = document.getElementById('hrStatusListContainer');
+            if (!container) return;
+            const items = window.mriHrStatusList || [];
+
+            if (items.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada opsi status HR ditambahkan.</p>`;
+                return;
+            }
+
+            container.innerHTML = items.map((s, i) => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-800">${i + 1}. ${s}</span>
+                    <div class="flex items-center space-x-1">
+                        <button onclick="handleEditHrStatusChoice(${i})" type="button" class="text-amber-700 hover:text-amber-900 px-2 py-0.5 font-bold text-[11px] bg-amber-50 rounded border border-amber-200">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button onclick="handleDeleteHrStatusChoice(${i})" type="button" class="text-red-500 hover:text-red-700 px-2 py-0.5 font-bold text-[11px] bg-red-50 rounded border border-red-200">
+                            <i class="fas fa-trash-alt"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.handleAddHrStatusChoice = function() {
+            const input = document.getElementById('newHrStatusInput');
+            const val = input?.value.trim().toUpperCase();
+            if (!val) {
+                window.showToastNotification("Label status HR wajib diisi!", true);
+                return;
+            }
+            if (!window.mriHrStatusList) window.mriHrStatusList = [];
+            window.mriHrStatusList.push(val);
+            input.value = '';
+            window.renderHrStatusList();
+            window.renderAllDynamicOptionDropdowns();
+            window.showToastNotification("Status HR baru berhasil ditambahkan!");
+        };
+
+        window.handleEditHrStatusChoice = function(index) {
+            if (!window.mriHrStatusList || index < 0 || index >= window.mriHrStatusList.length) return;
+            const curVal = window.mriHrStatusList[index];
+            const newVal = prompt("Edit Label Status Decision HR:", curVal);
+            if (newVal && newVal.trim().length > 0) {
+                window.mriHrStatusList[index] = newVal.trim().toUpperCase();
+                window.renderHrStatusList();
+                window.renderAllDynamicOptionDropdowns();
+                window.showToastNotification("Status HR berhasil diperbarui!");
+            }
+        };
+
+        window.handleDeleteHrStatusChoice = function(index) {
+            if (window.mriHrStatusList && index >= 0 && index < window.mriHrStatusList.length) {
+                window.mriHrStatusList.splice(index, 1);
+                window.renderHrStatusList();
+                window.renderAllDynamicOptionDropdowns();
+                window.showToastNotification("Status HR berhasil dihapus!");
+            }
+        };
+    </script>
+
+    <script>
+        window.renderCandidateRulesDisplay = function() {
+            const container = document.getElementById('candidateRulesDisplay');
+            if (!container) return;
+            const defaultRules = [
+                "Isi formulir pendaftaran dengan data diri yang valid dan jujur.",
+                "Pilihlah posisi yang paling sesuai dengan latar belakang kompetensi Anda.",
+                "Rangkaian tes terdiri dari 4 modul (Adab, Operasional F&B, Visual IQ, & EQ/DISC).",
+                "Kerjakan setiap soal dengan teliti sebelum batas waktu modul berakhir."
+            ];
+            const rules = window.mriRulesList && window.mriRulesList.length > 0 ? window.mriRulesList : defaultRules;
+
+            container.innerHTML = rules.map((r, i) => `
+                <div class="flex items-start space-x-2.5">
+                    <span class="w-5 h-5 rounded-full bg-amber-200 text-amber-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <p class="leading-relaxed">${r}</p>
+                </div>
+            `).join('');
+        };
+
+        window.renderCandidateTable = function() {
+            const tbody = document.getElementById('candidateTableBody');
+            if (!tbody) return;
+
+            const candidates = window.allCandidates || [];
+            const searchVal = (document.getElementById('hrSearchInput')?.value || '').toLowerCase();
+            const waFilter = document.getElementById('hrWaFilterSelect')?.value || 'ALL';
+
+            const filtered = candidates.filter(c => {
+                const matchesSearch = (c.name || '').toLowerCase().includes(searchVal) || 
+                                      (c.position || '').toLowerCase().includes(searchVal) ||
+                                      (c.id || '').toLowerCase().includes(searchVal);
+                
+                let matchesWa = true;
+                if (waFilter === 'NOTIFIED') matchesWa = !!c.waNotified;
+                if (waFilter === 'PENDING') matchesWa = !c.waNotified;
+
+                return matchesSearch && matchesWa;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="p-8 text-center text-slate-400 font-medium">
+                            <i class="fas fa-folder-open text-3xl mb-2 block"></i>
+                            Belum ada data pelamar yang terdaftar atau sesuai filter.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const hrStatuses = window.mriHrStatusList || ['MENUNGGU REVIU', 'DITERIMA', 'TIDAK DITERIMA', 'HOLD / CADANGAN', 'DIUNDANG PRO HIRE'];
+
+            tbody.innerHTML = filtered.map(cand => `
+                <tr class="hover:bg-amber-50/40 transition">
+                    <td class="p-3.5">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-9 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                                ${cand.photo ? `<img src="${cand.photo}" class="w-full h-full object-cover">` : `<i class="fas fa-user text-slate-400"></i>`}
+                            </div>
+                            <div>
+                                <strong class="text-slate-900 block font-bold text-xs">${cand.name}</strong>
+                                <span class="text-[10px] font-mono text-slate-400">${cand.id} • ${cand.wa}</span>
+                                ${cand.isProHire ? `<span class="inline-block px-1.5 py-0.2 text-[9px] font-black bg-amber-500 text-slate-950 rounded mt-0.5">PRO HIRE</span>` : ''}
+                                ${(cand.videoDataUrl || cand.videoRecorded) ? `<span class="inline-block px-1.5 py-0.2 text-[9px] font-bold bg-emerald-100 text-emerald-800 rounded mt-0.5 border border-emerald-200"><i class="fas fa-video mr-0.5"></i>Video OK</span>` : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-3.5">
+                        <strong class="text-amber-900 block font-bold">${cand.position}</strong>
+                        <span class="text-[10px] text-slate-500">${cand.education}</span>
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[11px] border border-emerald-200">
+                            ${cand.scores?.adab || 0}%
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 font-extrabold text-[11px] border border-amber-200">
+                            ${cand.scores?.math || 0}%
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px] border border-slate-200">
+                            ${cand.currentStage || 'Tahap 1: Tes Online'}
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-center">
+                        ${cand.waNotified ? 
+                            `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold text-[10px] border border-emerald-300 block"><i class="fab fa-whatsapp mr-1"></i>Sudah Di-WA</span><span class="text-[9px] text-slate-400 block">${cand.waNotifiedAt || ''}</span>` : 
+                            `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-bold text-[10px] border border-slate-300 inline-block">Belum Di-WA</span>`
+                        }
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <!-- INLINE HR STATUS SELECTOR CONNECTED TO FIREBASE -->
+                        <select onchange="handleOverrideCandidateStatusDirect('${cand.id}', this.value)" class="px-2 py-1 rounded-lg text-[10px] font-black border cursor-pointer focus:outline-none transition ${
+                            cand.hrDecision === 'DITERIMA' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' :
+                            cand.hrDecision === 'TIDAK DITERIMA' ? 'bg-red-100 text-red-800 border-red-300' :
+                            cand.hrDecision === 'DIUNDANG PRO HIRE' ? 'bg-amber-100 text-amber-950 border-amber-300' :
+                            'bg-amber-50 text-amber-900 border-amber-300'
+                        }">
+                            ${hrStatuses.map(st => `<option value="${st}" ${cand.hrDecision === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="p-3.5 text-right space-x-1">
+                        <button onclick="openQuickVideoModal('${cand.id}')" type="button" title="Putar & Unduh Video Rekaman" class="p-2 rounded-xl ${cand.videoDataUrl || cand.videoRecorded ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 font-black' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} text-xs transition active:scale-95">
+                            <i class="fas fa-video"></i>
+                        </button>
+                        <button onclick="viewCandidateDetail('${cand.id}')" type="button" title="Lihat Dossier PDF & Video Proctoring" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs transition active:scale-95">
+                            <i class="fas fa-file-alt"></i>
+                        </button>
+                        <button onclick="openStageWaModalForCandidate('${cand.id}')" type="button" title="Kirim WA Undangan" class="p-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition active:scale-95">
+                            <i class="fab fa-whatsapp"></i>
+                        </button>
+                        <button onclick="handleDeleteCandidate('${cand.id}')" type="button" title="Hapus Data" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs border border-red-200 transition active:scale-95">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        };
+
+        window.filterCandidateTable = function() {
+            window.renderCandidateTable();
+        };
+
+        window.updateHrDashboardMetrics = function() {
+            const candidates = window.allCandidates || [];
+            const total = candidates.length;
+
+            let avgAdab = 0;
+            let passedCount = 0;
+            let waNotifiedCount = 0;
+
+            let stage1Count = 0;
+            let stageAdvCount = 0;
+            let proHireCount = 0;
+
+            if (total > 0) {
+                const totalAdab = candidates.reduce((sum, c) => sum + (c.scores?.adab || 0), 0);
+                avgAdab = Math.round(totalAdab / total);
+
+                passedCount = candidates.filter(c => c.hrDecision === 'DITERIMA' || (c.fitScore && c.fitScore >= 75)).length;
+                waNotifiedCount = candidates.filter(c => !!c.waNotified).length;
+
+                stage1Count = candidates.filter(c => !c.currentStage || c.currentStage.includes('Tahap 1')).length;
+                stageAdvCount = total - stage1Count;
+                proHireCount = candidates.filter(c => c.isProHire).length;
+            }
+
+            const elTotal = document.getElementById('hrMetricTotal');
+            const elAdab = document.getElementById('hrMetricAdab');
+            const elPassed = document.getElementById('hrMetricPassed');
+            const elWaNotified = document.getElementById('hrMetricWaNotified');
+
+            if (elTotal) elTotal.innerText = total;
+            if (elAdab) elAdab.innerText = `${avgAdab}%`;
+            if (elPassed) elPassed.innerText = passedCount;
+            if (elWaNotified) elWaNotified.innerText = `${waNotifiedCount} / ${total}`;
+
+            const pWaDone = document.getElementById('pipeWaDoneCount');
+            const pWaPending = document.getElementById('pipeWaPendingCount');
+            const pStage1 = document.getElementById('pipeStage1Count');
+            const pStageAdv = document.getElementById('pipeStageAdvCount');
+            const pProHire = document.getElementById('pipeProHireCount');
+
+            if (pWaDone) pWaDone.innerText = `${waNotifiedCount} Pelamar`;
+            if (pWaPending) pWaPending.innerText = `${total - waNotifiedCount} Pelamar`;
+            if (pStage1) pStage1.innerText = stage1Count;
+            if (pStageAdv) pStageAdv.innerText = stageAdvCount;
+            if (pProHire) pProHire.innerText = `${proHireCount} Pelamar`;
+        };
+    </script>
+
+    <script>
+        window.activeCandidate = null;
+        window.uploadedPhotoBase64 = null;
+        window.activeTestState = {
+            moduleIndex: 0,
+            questionIndex: 0,
+            userAnswers: {},
+            timerInterval: null,
+            timeRemaining: 120
+        };
+
+        // IMAGE COMPRESSION & INSTANT PREVIEW FOR PHOTO UPLOAD
+        window.handlePhotoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 3 * 1024 * 1024) {
+                window.showToastNotification("Ukuran foto maksimal 3MB!", true);
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const rawUrl = e.target.result;
+
+                // Show instant preview
+                const imgPreview = document.getElementById('photoPreviewImg');
+                const placeholderIcon = document.getElementById('photoPlaceholderIcon');
+
+                if (imgPreview && placeholderIcon) {
+                    imgPreview.src = rawUrl;
+                    imgPreview.classList.remove('hidden');
+                    placeholderIcon.classList.add('hidden');
+                }
+
+                // Compress image via Canvas for optimized storage
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const MAX_WIDTH = 300;
+                    const scaleSize = MAX_WIDTH / img.width;
+                    canvas.width = MAX_WIDTH;
+                    canvas.height = img.height * scaleSize;
+
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const resizedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+                    window.uploadedPhotoBase64 = resizedDataUrl;
+                };
+                img.src = rawUrl;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.renderDynamicScreeningFields = function() {
+            const container = document.getElementById('dynamicScreeningFieldsContainer');
+            if (!container) return;
+
+            const customQs = window.mriCustomQuestions || [];
+            if (customQs.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = `
+                <h4 class="font-bold text-xs text-amber-900 uppercase tracking-wider mb-2">Informasi Skrining Tambahan</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${customQs.map((q, i) => `
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 mb-1">${q.label} <span class="text-red-500">*</span></label>
+                            ${q.type === 'select' ? `
+                                <select id="customField_${i}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                    <option value="">-- Pilih --</option>
+                                    ${(q.options || '').split(',').map(opt => `<option value="${opt.trim()}">${opt.trim()}</option>`).join('')}
+                                </select>
+                            ` : `
+                                <input type="text" id="customField_${i}" required placeholder="Jawaban Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                            `}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        };
+
+        window.getQuestionsForModule = function(modKey, position) {
+            if (modKey === 'adab') {
+                return [
+                    { q: "Anda menemukan uang kembalian pelanggan sebesar Rp 20.000 tertinggal di meja kasir setelah pelanggan pergi. Apa tindakan adab Anda yang benar?", opts: ["Memasukkannya ke dalam kasir & mencatat di buku selisih/lost-found outlet", "Memasukkannya ke kantong sendiri sebagai tips", "Membiarkannya di atas meja tanpa melaporkan ke Kapten", "Menggunakannya untuk membeli makan siang tim"], correct: 0, category: 'adab' },
+                    { q: "Saat shift sibuk (rush hour), rekan sekerja Anda secara tidak sengaja menumpahkan bahan rempah cair. Bagaimana sikap Anda?", opts: ["Segera membantu membersihkan dengan cepat tanpa menyalahkan rekan di depan umum", "Dimarahi di hadapan pelanggan agar dia kapok", "Mengabaikannya dan terus bekerja sendiri", "Melaporkan langsung ke Supervisor agar dia mendapat sanksi"], correct: 0, category: 'adab' },
+                    { q: "Seorang pelanggan marah karena pesanan minuman rempahnya agak terhambat. Bagaimana etika bicara Anda?", opts: ["Tatap mata pelanggan, tersenyum, minta maaf atas keterlambatan dengan sopan dan jelaskan estimasi waktu", "Membalas dengan nada tinggi karena kondisi outlet memang sedang sangat ramai", "Acuh tak acuh dan menyuruh pelanggan menunggu di luar", "Menyalahkan tim dapur di hadapan pelanggan"], correct: 0, category: 'adab' },
+                    { q: "Apa arti utama kejujuran dan akhlak dalam operasional PT Minum Rempah Indonesia?", opts: ["Menjaga kebersihan, resep racikan, dan keterbukaan transaksi tanpa rekayasa demi keberkahan usaha", "Bekerja keras hanya saat diawasi oleh Kapten atau Supervisor", "Mencapai omset tinggi dengan mengurangi porsi pakan rempah", "Datang tepat waktu tetapi pulang lebih awal tanpa izin"], correct: 0, category: 'adab' }
+                ];
+            }
+
+            if (modKey === 'position') {
+                if (position && position.toLowerCase().includes('crew')) {
+                    return [
+                        { q: "Resep standar Wedang Jahe Merah Sereh membutuhkan 200ml air rebusan rempah dan 30ml gula aren murni. Jika pelanggan memesan 5 porsi, berapa total gula aren murni yang dibutuhkan?", opts: ["150 ml", "120 ml", "180 ml", "200 ml"], correct: 0, category: 'position' },
+                        { q: "Berapa suhu ideal penanganan ekstraksi rempah cair sebelum disajikan hangat kepada pelanggan?", opts: ["75°C - 85°C", "50°C - 60°C", "95°C - 100°C", "30°C - 40°C"], correct: 0, category: 'position' },
+                        { q: "Sistem FIFO (First In First Out) dalam penyimpanan stok empon-empon berarti:", opts: ["Bahan yang pertama kali masuk chiller/gudang wajib digunakan terlebih dahulu", "Bahan yang paling mahal dipakai belakangan", "Bahan baru disimpan di depan bahan lama", "Menggunakan stok sesuka hati sesuai keinginan Crew"], correct: 0, category: 'position' }
+                    ];
+                } else if (position && position.toLowerCase().includes('kapten')) {
+                    return [
+                        { q: "Saat briefing 5 menit sebelum shift dimulai, fokus utama seorang Kapten Shift adalah:", opts: ["Pengecekan kesiapan stok rempah, kebersihan outlet, dan pembagian jobdesk tim", "Membicarakan keluhan pribadi antar staf", "Memprotes target penjualan dari management", "Menghitung komisi bonus harian saja"], correct: 0, category: 'position' },
+                        { q: "Jika antrean pelanggan mengular lebih dari 10 orang, tindakan taktis Kapten Outlet adalah:", opts: ["Membuka kasir sekunder & mengarahkan Crew kitchen mempercepat persiapan basah", "Menutup pintu outlet sementara agar santai", "Menyuruh pelanggan antre di luar tanpa penjelasan", "Membiarkan kasir bekerja sendiri tanpa bantuan"], correct: 0, category: 'position' }
+                    ];
+                } else if (position && position.toLowerCase().includes('supervisor')) {
+                    return [
+                        { q: "Target HPP (Food Cost) ideal untuk produk Minum Rempah adalah 28%. Jika total penjualan mingguan Rp 50.000.000, berapa maksimal biaya pemakaian bahan baku?", opts: ["Rp 14.000.000", "Rp 18.000.000", "Rp 20.000.000", "Rp 10.000.000"], correct: 0, category: 'position' },
+                        { q: "Langkah Supervisor jika menemukan varians stok jahe merah minus 3 kg dalam audit mingguan adalah:", opts: ["Melakukan penelusuran waste, takaran resep, dan rekonsil POS sebelum tindakan disiplin", "Langsung memotong gaji seluruh Crew tanpa bukti", "Mengabaikan selisih selama omset tercapai", "Memalsukan laporan stok akhir minggu"], correct: 0, category: 'position' }
+                    ];
+                } else {
+                    return [
+                        { q: "Formula EBITDA dalam mengevaluasi performa operasional multi-outlet F&B adalah:", opts: ["Pendapatan Bersih + Bunga + Pajak + Depresiasi + Amortisasi", "Total Omset dikurangi HPP saja", "Total Aset dikurangi Hutang Lancar", "Total Gaji Karyawan ditambah Sewa Outlet"], correct: 0, category: 'position' },
+                        { q: "Standar hygiene dan kebersihan kerja dalam industri F&B meliputi:", opts: ["Mencuci tangan 6 langkah, memakai apron, pengerjaan area bersih & sanitasi berkala", "Memakai perhiasan lengkap saat meracik minuman", "Membuat keributan di area kerja", "Mengabaikan protokol kebersihan bahan baku"], correct: 0, category: 'position' }
+                    ];
+                }
+            }
+
+            if (modKey === 'visualIq') {
+                return [
+                    { q: "Perhatikan deret rasio ekstraksi rempah berikut: 2, 4, 8, 16, ... Angka selanjutnya adalah:", opts: ["32", "24", "28", "64"], correct: 0, category: 'visualIq', svg: `<svg width="180" height="40" class="mx-auto"><text x="10" y="28" font-size="20" font-weight="bold" fill="#d97706">2 ➔ 4 ➔ 8 ➔ 16 ➔ ?</text></svg>` },
+                    { q: "Jika 3 porsi Kunyit Asam membutuhkan 15 gram kunyit murni, berapa gram kunyit yang dibutuhkan untuk 12 porsi?", opts: ["60 gram", "45 gram", "50 gram", "80 gram"], correct: 0, category: 'visualIq' }
+                ];
+            }
+
+            if (modKey === 'eqSq') {
+                return [
+                    { q: "Niat bekerja di PT Minum Rempah Indonesia sebagai sarana ibadah dan rezeki halal tercermin dari:", opts: ["Bekerja jujur, menjaga kualitas minuman rempah sehat untuk kebaikan konsumen", "Bekerja asal-asalan yang penting mendapat gaji di akhir bulan", "Mengambil keuntungan dari sisa kembalian pelanggan", "Mengeluh setiap kali mendapat tugas tambahan dari atasan"], correct: 0, category: 'eqSq', discMapping: 'S' },
+                    { q: "Saat target harian outlet belum tercapai di akhir shift, bagaimana reaksi kepemimpinan dan emosi Anda?", opts: ["Mengevaluasi strategi penjualan dengan tegas & memberi motivasi kerja tim", "Menyalahkan dan memarahi Crew kasir secara emosional", "Mengabaikannya dan menyerahkan beban ke shift berikutnya", "Pasrah dan pura-pura tidak tahu"], correct: 0, category: 'eqSq', discMapping: 'D' },
+                    { q: "Bagaimana cara Anda memelihara kekompakan tim kerja di outlet agar tidak terjadi konflik internal?", opts: ["Berkomunikasi hangat, aktif mendengarkan keluhan teman, dan menjaga suasana kerja gembira", "Membuat kelompok-kelompok terpisah dalam tim", "Membicarakan keburukan rekan kerja di belakang", "Selalu menuntut prioritas pribadi diatas kepentingan bersama"], correct: 0, category: 'eqSq', discMapping: 'I' },
+                    { q: "Sikap Anda terhadap kepatuhan SOP (Standard Operating Procedure) pembuatan produk adalah:", opts: ["Mengikuti resep dan takaran gramasi dengan teliti dan konsisten tanpa spekulasi", "Mengabaikan resep jika merasa takaran sendiri lebih cepat", "Mengurangi takaran jika stok tinggal sedikit tanpa melapor", "Mengubah rasa minuman sesuai kehendak sendiri"], correct: 0, category: 'eqSq', discMapping: 'C' }
+                ];
+            }
+
+            return [];
+        };
+
+        window.shuffleArray = function(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        };
+
+        window.shuffleQuestionOptions = function(q) {
+            const optsWithIndex = q.opts.map((opt, idx) => ({ text: opt, originalIdx: idx }));
+            const shuffled = window.shuffleArray(optsWithIndex);
+            const newCorrectIdx = shuffled.findIndex(item => item.originalIdx === q.correct);
+            return {
+                q: q.q,
+                svg: q.svg || null,
+                opts: shuffled.map(item => item.text),
+                correct: newCorrectIdx,
+                category: q.category || '',
+                discMapping: q.discMapping || null
+            };
+        };
+
+        window.prepareAllCandidateQuestions = function(position) {
+            const modules = ['adab', 'position', 'visualIq', 'eqSq'];
+            const prepared = {};
+
+            modules.forEach(modKey => {
+                let pool = window.getQuestionsForModule(modKey, position);
+                const customForMod = (window.mriCustomTestQuestions || []).filter(q => q.category === modKey);
+                const basePool = pool.filter(q => !customForMod.some(cq => cq.q === q.q));
+
+                let selectedBase = window.shuffleArray(basePool);
+                let combinedList = [...customForMod, ...selectedBase];
+
+                prepared[modKey] = combinedList.map(q => window.shuffleQuestionOptions(q));
+            });
+
+            return prepared;
+        };
+
+        window.handleCandidateStartTest = async function(e) {
+            e.preventDefault();
+
+            const fullName = document.getElementById('inputFullName')?.value.trim();
+            const whatsapp = document.getElementById('inputWhatsapp')?.value.trim();
+            const position = document.getElementById('inputPosition')?.value;
+            const education = document.getElementById('inputEducation')?.value;
+
+            if (!fullName || !whatsapp || !position || !education) {
+                window.showToastNotification("Harap lengkapi semua biodata utama!", true);
+                return;
+            }
+
+            // Trigger webcam recording permission
+            const camOk = await window.initWebcamRecording();
+            if (!camOk) {
+                const proceedWithoutCam = confirm("Kamera tidak dapat diakses atau diizinkan. Apakah Anda ingin tetap melanjutkan pengerjaan tes?");
+                if (!proceedWithoutCam) return;
+            }
+
+            const customAnswers = {};
+            (window.mriCustomQuestions || []).forEach((q, i) => {
+                const el = document.getElementById(`customField_${i}`);
+                if (el) customAnswers[q.label] = el.value.trim();
+            });
+
+            const candidateId = `MRI-${Math.floor(10000 + Math.random() * 90000)}`;
+
+            window.activeCandidate = {
+                id: candidateId,
+                name: fullName,
+                wa: whatsapp,
+                position: position,
+                education: education,
+                photo: window.uploadedPhotoBase64 || null,
+                customAnswers: customAnswers,
+                timestamp: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                timestampRaw: Date.now(),
+                currentStage: 'Tahap 1: Tes Online',
+                hrDecision: 'MENUNGGU REVIU'
+            };
+
+            window.activeTestState = {
+                moduleIndex: 0,
+                questionIndex: 0,
+                userAnswers: {},
+                preparedQuestions: window.prepareAllCandidateQuestions(position),
+                timerInterval: null,
+                timeRemaining: 120
+            };
+
+            window.navigateTo('testView');
+            window.renderCurrentTestQuestion();
+            window.startTestModuleTimer();
+        };
+
+        window.renderCurrentTestQuestion = function() {
+            const container = document.getElementById('testQuestionContainer');
+            if (!container || !window.activeCandidate) return;
+
+            const candidate = window.activeCandidate;
+            const state = window.activeTestState;
+
+            document.getElementById('testCandidateInfo').innerText = `${candidate.name} (${candidate.position})`;
+
+            const modules = ['adab', 'position', 'visualIq', 'eqSq'];
+            const moduleTitles = {
+                adab: 'MODUL 1: ADAB, AKHLAK & ETIKA KERJA',
+                position: `MODUL 2: KEMAMPUAN DASAR & OPERASIONAL (${candidate.position.toUpperCase()})`,
+                visualIq: 'MODUL 3: LOGIKA VISUAL & IQ',
+                eqSq: 'MODUL 4: EMOTIONAL & SPIRITUAL QUOTIENT (EQ/SQ & DISC)'
+            };
+
+            const currentModKey = modules[state.moduleIndex];
+            document.getElementById('testModuleBadge').innerText = moduleTitles[currentModKey] || 'MODUL UJIAN';
+
+            let questions = state.preparedQuestions ? state.preparedQuestions[currentModKey] : window.getQuestionsForModule(currentModKey, candidate.position);
+
+            if (!questions || state.questionIndex >= questions.length) {
+                window.submitCurrentModuleTest();
+                return;
+            }
+
+            const q = questions[state.questionIndex];
+            const qKey = `${currentModKey}_${state.questionIndex}`;
+            const selectedOpt = state.userAnswers[qKey];
+
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-amber-200/80 pb-3">
+                        <span class="text-xs font-black text-amber-900">Soal ${state.questionIndex + 1} dari ${questions.length}</span>
+                        <span class="text-[11px] font-bold text-slate-500">Pilih salah satu jawaban paling tepat</span>
+                    </div>
+
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">${q.q}</h3>
+
+                    ${q.svg ? `<div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-center my-2">${q.svg}</div>` : ''}
+
+                    <div class="space-y-2 pt-2">
+                        ${q.opts.map((opt, optIdx) => `
+                            <button onclick="window.selectTestAnswer('${qKey}', ${optIdx})" type="button" class="w-full text-left p-3.5 rounded-2xl border ${selectedOpt === optIdx ? 'border-amber-500 bg-amber-100 font-bold text-amber-950 shadow-sm' : 'border-slate-200 bg-white hover:border-amber-300 text-slate-800'} transition flex items-center justify-between text-xs sm:text-sm">
+                                <span><strong class="mr-2">${String.fromCharCode(65 + optIdx)}.</strong> ${opt}</span>
+                                <span class="w-5 h-5 rounded-full border ${selectedOpt === optIdx ? 'bg-amber-500 border-amber-600' : 'border-slate-300'} flex items-center justify-center shrink-0">
+                                    ${selectedOpt === optIdx ? '<i class="fas fa-check text-[10px] text-slate-950"></i>' : ''}
+                                </span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        };
+
+        window.selectTestAnswer = function(qKey, optIdx) {
+            window.activeTestState.userAnswers[qKey] = optIdx;
+            window.renderCurrentTestQuestion();
+
+            setTimeout(() => {
+                window.activeTestState.questionIndex++;
+                window.renderCurrentTestQuestion();
+            }, 300);
+        };
+
+        window.startTestModuleTimer = function() {
+            if (window.activeTestState.timerInterval) {
+                clearInterval(window.activeTestState.timerInterval);
+            }
+
+            const modules = ['adab', 'position', 'visualIq', 'eqSq'];
+            const modKey = modules[window.activeTestState.moduleIndex];
+            const timers = window.mriModuleTimers || { adab: 2, position: 2, visualIq: 2, eqSq: 2 };
+            const minutes = timers[modKey] || 2;
+
+            window.activeTestState.timeRemaining = minutes * 60;
+            const timerDisplay = document.getElementById('testTimerDisplay');
+
+            const updateDisplay = () => {
+                const mins = Math.floor(window.activeTestState.timeRemaining / 60);
+                const secs = window.activeTestState.timeRemaining % 60;
+                if (timerDisplay) {
+                    timerDisplay.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                }
+            };
+
+            updateDisplay();
+
+            window.activeTestState.timerInterval = setInterval(() => {
+                window.activeTestState.timeRemaining--;
+                updateDisplay();
+                if (window.activeTestState.timeRemaining <= 0) {
+                    clearInterval(window.activeTestState.timerInterval);
+                    window.showToastNotification("Waktu modul habis! Otomatis berpindah ke modul berikutnya.");
+                    window.submitCurrentModuleTest();
+                }
+            }, 1000);
+        };
+
+        window.submitCurrentModuleTest = function() {
+            if (window.activeTestState.timerInterval) {
+                clearInterval(window.activeTestState.timerInterval);
+            }
+            window.activeTestState.questionIndex = 0;
+            window.activeTestState.moduleIndex++;
+
+            if (window.activeTestState.moduleIndex >= 4) {
+                window.calculateAndFinishCandidateTest();
+            } else {
+                window.renderCurrentTestQuestion();
+                window.startTestModuleTimer();
+            }
+        };
+
+        window.calculateAndFinishCandidateTest = async function() {
+            // Stop webcam recording and compile video blob
+            const videoRecData = await window.stopWebcamRecording();
+
+            const cand = window.activeCandidate;
+            const answers = window.activeTestState.userAnswers;
+            const prepared = window.activeTestState.preparedQuestions;
+
+            let scoreAdab = 85;
+            let scoreMath = 80;
+            let scoreIq = 80;
+            let scoreEq = 85;
+
+            const discScores = { D: 0, I: 0, S: 0, C: 0 };
+            const testSummary = {};
+
+            if (prepared) {
+                const calcModScore = (modKey) => {
+                    const qList = prepared[modKey] || [];
+                    if (qList.length === 0) return 85;
+                    let correctCount = 0;
+                    testSummary[modKey] = [];
+
+                    qList.forEach((q, idx) => {
+                        const qKey = `${modKey}_${idx}`;
+                        const userSel = answers[qKey];
+                        const isCorrect = userSel !== undefined && userSel === q.correct;
+                        if (isCorrect) {
+                            correctCount++;
+                            if (q.discMapping) discScores[q.discMapping] = (discScores[q.discMapping] || 0) + 1;
+                        }
+
+                        testSummary[modKey].push({
+                            question: q.q,
+                            selectedOption: userSel !== undefined ? String.fromCharCode(65 + userSel) : 'Tidak Dijawab',
+                            isCorrect: isCorrect
+                        });
+                    });
+                    return Math.round((correctCount / qList.length) * 100);
+                };
+
+                scoreAdab = calcModScore('adab');
+                scoreMath = calcModScore('position');
+                scoreIq = calcModScore('visualIq');
+                scoreEq = calcModScore('eqSq');
+            }
+
+            // Determine dominant DISC trait
+            let dominantDisc = 'S';
+            let maxVal = -1;
+            for (const trait in discScores) {
+                if (discScores[trait] > maxVal) {
+                    maxVal = discScores[trait];
+                    dominantDisc = trait;
+                }
+            }
+
+            const discNames = {
+                D: 'DOMINANCE (D) - TEGAS & REVOLUSIONER',
+                I: 'INFLUENCE (I) - KOMUNIKATIF & RAMAH',
+                S: 'STEADY (S) - KONSISTEN & BERADAB',
+                C: 'COMPLIANCE (C) - TELITI & KEPATUHAN SOP'
+            };
+
+            const totalFitScore = Math.round((scoreAdab + scoreMath + scoreIq + scoreEq) / 4);
+
+            cand.scores = {
+                adab: scoreAdab,
+                math: scoreMath,
+                visualIq: scoreIq,
+                eqSq: scoreEq,
+                discMatch: 88
+            };
+            cand.fitScore = totalFitScore;
+            cand.discProfile = discNames[dominantDisc] || 'STEADY (S)';
+            cand.status = 'Tes Selesai';
+            cand.testQuestionsSummary = testSummary;
+
+            // Attach recorded video base64 & object URL references
+            if (videoRecData && videoRecData.dataUrl) {
+                cand.videoDataUrl = videoRecData.dataUrl; // DIRECT PERSISTENCE TO FIREBASE
+                cand.videoRecorded = true;
+                if (videoRecData.videoUrl) {
+                    cand.videoUrl = videoRecData.videoUrl;
+                    window.candidateVideoStore[cand.id] = videoRecData.videoUrl;
+                }
+            } else if (videoRecData && videoRecData.videoUrl) {
+                cand.videoUrl = videoRecData.videoUrl;
+                cand.videoRecorded = true;
+                window.candidateVideoStore[cand.id] = videoRecData.videoUrl;
+            } else {
+                cand.videoRecorded = false;
+            }
+
+            // Optimistic local update
+            if (!window.allCandidates) window.allCandidates = [];
+            const existIdx = window.allCandidates.findIndex(c => c.id === cand.id);
+            if (existIdx >= 0) {
+                window.allCandidates[existIdx] = cand;
+            } else {
+                window.allCandidates.unshift(cand);
+            }
+
+            // SAVE CANDIDATE INCLUDING BASE64 VIDEO TO FIREBASE FIRESTORE
+            if (window.db && window.appId && window.setDoc && window.doc) {
+                try {
+                    await window.firebaseAuthPromise;
+                    const candRef = window.doc(window.db, 'artifacts', window.appId, 'public', 'data', 'candidates', cand.id);
+                    await window.setDoc(candRef, window.cleanForFirestore(cand), { merge: true });
+                    console.log("Candidate test data & video saved to Firebase successfully!");
+                } catch (err) {
+                    console.error("Candidate test finish save error:", err);
+                    // Fallback save without heavy video payload if Firestore limit exceeded
+                    try {
+                        const fallbackCand = { ...cand };
+                        delete fallbackCand.videoDataUrl;
+                        const candRef = window.doc(window.db, 'artifacts', window.appId, 'public', 'data', 'candidates', cand.id);
+                        await window.setDoc(candRef, window.cleanForFirestore(fallbackCand), { merge: true });
+                    } catch (fallbackErr) {
+                        console.error("Fallback save failed:", fallbackErr);
+                    }
+                }
+            }
+
+            // AUTO SYNC GSHEET IF WEBHOOK CONFIGURED
+            const webhookUrl = window.mriGsheetWebhook;
+            if (webhookUrl) {
+                try {
+                    fetch(webhookUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(cand)
+                    });
+                } catch (err) {
+                    console.error("GSheet webhook trigger error:", err);
+                }
+            }
+
+            // Render Finish View
+            document.getElementById('resCandidateId').innerText = cand.id;
+            document.getElementById('resCandidateName').innerText = cand.name;
+            document.getElementById('resCandidatePosition').innerText = cand.position;
+
+            // Attach video to player & download button on candidate finish view
+            const resVidPlayer = document.getElementById('resultVideoPlayer');
+            const btnDownload = document.getElementById('btnDownloadCandidateVideo');
+            const activeVidSrc = window.getPlayableVideoUrl(cand);
+
+            if (resVidPlayer && activeVidSrc) {
+                resVidPlayer.src = activeVidSrc;
+                resVidPlayer.load();
+                if (btnDownload) {
+                    btnDownload.onclick = function() {
+                        window.downloadCandidateVideo(cand.id);
+                    };
+                }
+            }
+
+            window.renderCandidateTable();
+            window.updateHrDashboardMetrics();
+
+            window.navigateTo('testResultView');
+            window.showToastNotification("Selamat! Rangkaian tes seleksi & rekaman video berhasil diselesaikan.");
+        };
+
+        window.openWhatsApp = function(phone, message) {
+            if (!phone) return;
+            const cleanPhone = phone.replace(/[^0-9]/g, '').replace(/^0/, '62');
+            const encodedMsg = encodeURIComponent(message);
+            const waUrl = `https://wa.me/${cleanPhone}?text=${encodedMsg}`;
+            
+            const win = window.open(waUrl, '_blank');
+            if (!win || win.closed || typeof win.closed == 'undefined') {
+                window.location.href = waUrl;
+            }
+        };
+
+        window.sendCandidateFinishWaToHr = function() {
+            const cand = window.activeCandidate;
+            if (!cand) return;
+            const hrWa = window.mriHrWaNumber || '081234567890';
+            const vidStatus = cand.videoRecorded ? "BERHASIL TEREKAM (Sistem Proctoring Kamera)" : "TIDAK TEREKAM";
+            const msg = `Halo HRD PT Minum Rempah Indonesia,\n\nSaya telah selesai mengerjakan Rangkaian Uji Kompetensi & Skrining Karakter.\n\n📌 *ID Registrasi:* ${cand.id}\n👤 *Nama Lengkap:* ${cand.name}\n💼 *Posisi Dilamar:* ${cand.position}\n📱 *No. WhatsApp:* ${cand.wa}\n🎥 *Status Video Proctoring:* ${vidStatus}\n\nMohon untuk dapat ditindaklanjuti. Terima kasih!`;
+            window.openWhatsApp(hrWa, msg);
+        };
+    </script>
+
+    <script>
+        // SECTION: RECRUITMENT STAGES & CUSTOM QUESTIONS MANAGEMENT
+        window.mriRecruitmentStages = ['Tahap 1: Tes Online', 'Tahap 2: Wawancara HRD', 'Tahap 3: Wawancara User', 'Tahap 4: Trial Outlet'];
+        window.mriCustomQuestions = [];
+        window.mriCustomTestQuestions = [];
+        window.editingTestQuestionIndex = -1;
+
+        // RECRUITMENT STAGES CRUD
+        window.renderHrStagesList = function() {
+            const container = document.getElementById('hrStagesListContainer');
+            if (!container) return;
+            const stages = window.mriRecruitmentStages || [];
+            
+            if (stages.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada tahapan rekrutmen ditambahkan.</p>`;
+                return;
+            }
+
+            container.innerHTML = stages.map((st, i) => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-800">${i + 1}. ${st}</span>
+                    <button onclick="handleDeleteRecruitmentStage(${i})" type="button" class="text-red-500 hover:text-red-700 px-2 py-1 font-bold text-[11px]">
+                        <i class="fas fa-trash-alt"></i> Hapus
+                    </button>
+                </div>
+            `).join('');
+        };
+
+        window.handleAddRecruitmentStage = function() {
+            const input = document.getElementById('newStageInput');
+            const val = input?.value.trim();
+            if (!val) {
+                window.showToastNotification("Nama tahapan baru wajib diisi!", true);
+                return;
+            }
+            if (!window.mriRecruitmentStages) window.mriRecruitmentStages = [];
+            window.mriRecruitmentStages.push(val);
+            input.value = '';
+            window.renderHrStagesList();
+            window.showToastNotification("Tahapan baru ditambahkan!");
+        };
+
+        window.handleDeleteRecruitmentStage = function(index) {
+            if (window.mriRecruitmentStages && index >= 0 && index < window.mriRecruitmentStages.length) {
+                window.mriRecruitmentStages.splice(index, 1);
+                window.renderHrStagesList();
+                window.showToastNotification("Tahapan rekrutmen dihapus!");
+            }
+        };
+
+        // CUSTOM SCREENING QUESTIONS CRUD
+        window.toggleNewQuestionOptionsVisibility = function() {
+            const typeSelect = document.getElementById('newQuestionType');
+            const optionsWrapper = document.getElementById('newQuestionOptionsWrapper');
+            if (typeSelect && optionsWrapper) {
+                if (typeSelect.value === 'select') {
+                    optionsWrapper.classList.remove('hidden');
+                } else {
+                    optionsWrapper.classList.add('hidden');
+                }
+            }
+        };
+
+        window.renderHrCustomQuestionsList = function() {
+            const container = document.getElementById('hrCustomQuestionsList');
+            if (!container) return;
+            const list = window.mriCustomQuestions || [];
+
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada pertanyaan skrining tambahan.</p>`;
+                return;
+            }
+
+            container.innerHTML = list.map((q, i) => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <div>
+                        <strong class="text-slate-900 block font-bold">${i + 1}. ${q.label}</strong>
+                        <span class="text-[10px] text-amber-800 font-semibold">Tipe: ${q.type === 'select' ? 'Dropdown Pilihan (' + q.options + ')' : 'Input Teks Singkat'}</span>
+                    </div>
+                    <button onclick="handleDeleteCustomQuestion(${i})" type="button" class="text-red-500 hover:text-red-700 px-2 py-1 font-bold text-[11px] shrink-0">
+                        <i class="fas fa-trash-alt"></i> Hapus
+                    </button>
+                </div>
+            `).join('');
+        };
+
+        window.handleAddCustomQuestion = function() {
+            const labelInput = document.getElementById('newQuestionLabel');
+            const typeInput = document.getElementById('newQuestionType');
+            const optionsInput = document.getElementById('newQuestionOptions');
+
+            const label = labelInput?.value.trim();
+            const type = typeInput?.value;
+            const options = optionsInput?.value.trim();
+
+            if (!label) {
+                window.showToastNotification("Judul pertanyaan skrining wajib diisi!", true);
+                return;
+            }
+
+            if (type === 'select' && !options) {
+                window.showToastNotification("Pilihan dropdown dipisah koma wajib diisi!", true);
+                return;
+            }
+
+            if (!window.mriCustomQuestions) window.mriCustomQuestions = [];
+            window.mriCustomQuestions.push({ label, type, options });
+
+            labelInput.value = '';
+            if (optionsInput) optionsInput.value = '';
+
+            window.renderHrCustomQuestionsList();
+            window.renderDynamicScreeningFields();
+            window.showToastNotification("Pertanyaan skrining ditambahkan!");
+        };
+
+        window.handleDeleteCustomQuestion = function(index) {
+            if (window.mriCustomQuestions && index >= 0 && index < window.mriCustomQuestions.length) {
+                window.mriCustomQuestions.splice(index, 1);
+                window.renderHrCustomQuestionsList();
+                window.renderDynamicScreeningFields();
+                window.showToastNotification("Pertanyaan skrining dihapus!");
+            }
+        };
+
+        // CUSTOM TEST QUESTIONS CRUD
+        window.renderHrCustomTestQuestionsList = function() {
+            const container = document.getElementById('hrCustomTestQuestionsList');
+            if (!container) return;
+            const list = window.mriCustomTestQuestions || [];
+
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada soal ujian kustom ditambahkan.</p>`;
+                return;
+            }
+
+            container.innerHTML = list.map((q, i) => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-[9px] font-black uppercase text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-200 mr-1">${q.category || 'adab'}</span>
+                            <strong class="text-slate-900 font-extrabold">${i + 1}. ${q.q}</strong>
+                        </div>
+                        <div class="flex items-center space-x-1 shrink-0 ml-2">
+                            <button onclick="editCustomTestQuestion(${i})" type="button" class="text-amber-700 hover:text-amber-900 px-2 py-0.5 font-bold text-[11px] bg-amber-50 rounded border border-amber-200">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button onclick="deleteCustomTestQuestion(${i})" type="button" class="text-red-600 hover:text-red-800 px-2 py-0.5 font-bold text-[11px] bg-red-50 rounded border border-red-200">
+                                <i class="fas fa-trash-alt"></i> Hapus
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-emerald-700 font-bold">Kunci Jawaban: Pilihan ${String.fromCharCode(65 + parseInt(q.correct, 10))} (${q.opts[q.correct] || ''})</p>
+                </div>
+            `).join('');
+        };
+
+        window.handleAddOrUpdateCustomTestQuestion = function() {
+            const categorySelect = document.getElementById('newTestModCategory')?.value;
+            const categoryCustom = document.getElementById('newTestModCategoryCustom')?.value.trim();
+            const questionText = document.getElementById('newTestQuestionText')?.value.trim();
+            const opt0 = document.getElementById('newTestOpt0')?.value.trim();
+            const opt1 = document.getElementById('newTestOpt1')?.value.trim();
+            const opt2 = document.getElementById('newTestOpt2')?.value.trim();
+            const opt3 = document.getElementById('newTestOpt3')?.value.trim();
+            const correctKey = parseInt(document.getElementById('newTestCorrectKey')?.value, 10);
+
+            const category = categoryCustom || categorySelect;
+
+            if (!questionText || !opt0 || !opt1) {
+                window.showToastNotification("Pertanyaan dan minimal Pilihan A & B wajib diisi!", true);
+                return;
+            }
+
+            const opts = [opt0, opt1];
+            if (opt2) opts.push(opt2);
+            if (opt3) opts.push(opt3);
+
+            const testObj = {
+                q: questionText,
+                opts: opts,
+                correct: Math.min(correctKey, opts.length - 1),
+                category: category
+            };
+
+            if (!window.mriCustomTestQuestions) window.mriCustomTestQuestions = [];
+
+            if (window.editingTestQuestionIndex >= 0 && window.editingTestQuestionIndex < window.mriCustomTestQuestions.length) {
+                window.mriCustomTestQuestions[window.editingTestQuestionIndex] = testObj;
+                window.showToastNotification("Soal ujian kustom berhasil diperbarui!");
+            } else {
+                window.mriCustomTestQuestions.push(testObj);
+                window.showToastNotification("Soal ujian kustom berhasil ditambahkan!");
+            }
+
+            window.cancelEditCustomTestQuestion();
+            window.renderHrCustomTestQuestionsList();
+        };
+
+        window.editCustomTestQuestion = function(index) {
+            const list = window.mriCustomTestQuestions || [];
+            if (index < 0 || index >= list.length) return;
+
+            const q = list[index];
+            window.editingTestQuestionIndex = index;
+
+            document.getElementById('newTestModCategory').value = ['adab', 'position', 'visualIq', 'eqSq'].includes(q.category) ? q.category : 'adab';
+            document.getElementById('newTestModCategoryCustom').value = ['adab', 'position', 'visualIq', 'eqSq'].includes(q.category) ? '' : q.category;
+            document.getElementById('newTestQuestionText').value = q.q;
+
+            document.getElementById('newTestOpt0').value = q.opts[0] || '';
+            document.getElementById('newTestOpt1').value = q.opts[1] || '';
+            document.getElementById('newTestOpt2').value = q.opts[2] || '';
+            document.getElementById('newTestOpt3').value = q.opts[3] || '';
+
+            document.getElementById('newTestCorrectKey').value = q.correct || 0;
+
+            document.getElementById('customEditStatusBadge')?.classList.remove('hidden');
+            document.getElementById('btnCancelCustomTestEdit')?.classList.remove('hidden');
+            document.getElementById('btnSaveCustomTestText').innerText = "Update Soal Ujian";
+        };
+
+        window.deleteCustomTestQuestion = function(index) {
+            if (window.mriCustomTestQuestions && index >= 0 && index < window.mriCustomTestQuestions.length) {
+                window.mriCustomTestQuestions.splice(index, 1);
+                window.cancelEditCustomTestQuestion();
+                window.renderHrCustomTestQuestionsList();
+                window.showToastNotification("Soal ujian kustom dihapus!");
+            }
+        };
+
+        window.cancelEditCustomTestQuestion = function() {
+            window.editingTestQuestionIndex = -1;
+
+            document.getElementById('newTestQuestionText').value = '';
+            document.getElementById('newTestOpt0').value = '';
+            document.getElementById('newTestOpt1').value = '';
+            document.getElementById('newTestOpt2').value = '';
+            document.getElementById('newTestOpt3').value = '';
+            document.getElementById('newTestModCategoryCustom').value = '';
+
+            document.getElementById('customEditStatusBadge')?.classList.add('hidden');
+            document.getElementById('btnCancelCustomTestEdit')?.classList.add('hidden');
+            document.getElementById('btnSaveCustomTestText').innerText = "Simpan Soal Ujian & Kunci Jawaban";
+        };
+
+        // QUICK VIDEO PLAYER MODAL CONTROLLER
+        window.openQuickVideoModal = function(candId) {
+            const cand = (window.allCandidates || []).find(c => c.id === candId);
+            if (!cand) {
+                window.showToastNotification("Data pelamar tidak ditemukan.", true);
+                return;
+            }
+
+            const videoUrl = window.getPlayableVideoUrl(cand);
+            if (!videoUrl) {
+                window.showToastNotification("Video rekaman proctoring tidak tersedia untuk pelamar ini.", true);
+                return;
+            }
+
+            const player = document.getElementById('quickVideoPlayerElement');
+            const nameEl = document.getElementById('quickVidCandidateName');
+            const metaEl = document.getElementById('quickVidCandidateMeta');
+            const downloadBtn = document.getElementById('btnQuickVideoDownload');
+
+            if (nameEl) nameEl.innerText = `${cand.name} (${cand.position})`;
+            if (metaEl) metaEl.innerText = `ID: ${cand.id} • Tanggal: ${cand.timestamp || '-'}`;
+
+            if (player) {
+                player.src = videoUrl;
+                player.load();
+                player.play().catch(e => console.log("Auto-play prevented:", e));
+            }
+
+            if (downloadBtn) {
+                downloadBtn.onclick = function() {
+                    window.downloadCandidateVideo(cand.id);
+                };
+            }
+
+            window.openModal('quickVideoModal');
+        };
+
+        // CANDIDATE DOSSIER & VIDEO PLAYER IN HR DASHBOARD
+        window.viewCandidateDetail = function(candId) {
+            const cand = (window.allCandidates || []).find(c => c.id === candId);
+            if (!cand) return;
+
+            window.selectedCandForView = cand;
+
+            const photoContainer = document.getElementById('pdfCandidatePhoto');
+            if (photoContainer) {
+                if (cand.photo) {
+                    photoContainer.innerHTML = `<img src="${cand.photo}" class="w-full h-full object-cover rounded-xl" alt="${cand.name}">`;
+                } else {
+                    photoContainer.innerHTML = `<i class="fas fa-user text-2xl text-slate-400"></i>`;
+                }
+            }
+
+            document.getElementById('pdfCandidateName').innerText = cand.name;
+            document.getElementById('pdfCandidateMeta').innerText = `${cand.position} • ${cand.education} • WA: ${cand.wa}`;
+            document.getElementById('pdfCandidateId').innerText = `ID: ${cand.id} • Tanggal: ${cand.timestamp || '-'}`;
+            document.getElementById('pdfFitScoreBadge').innerText = `Fit Score: ${cand.fitScore || 0}%`;
+
+            const bioGrid = document.getElementById('pdfCandidateBiodataGrid');
+            if (bioGrid) {
+                bioGrid.innerHTML = `
+                    <div><span class="text-slate-400 block text-[10px]">Nama Lengkap:</span><strong class="text-slate-900">${cand.name}</strong></div>
+                    <div><span class="text-slate-400 block text-[10px]">Nomor WA:</span><strong class="text-slate-900">${cand.wa}</strong></div>
+                    <div><span class="text-slate-400 block text-[10px]">Posisi Dilamar:</span><strong class="text-amber-900">${cand.position}</strong></div>
+                    <div><span class="text-slate-400 block text-[10px]">Pendidikan Terakhir:</span><strong class="text-slate-900">${cand.education}</strong></div>
+                    <div><span class="text-slate-400 block text-[10px]">Status Ujian:</span><strong class="text-emerald-700">${cand.status || 'Selesai'}</strong></div>
+                    <div><span class="text-slate-400 block text-[10px]">DISC Profile:</span><strong class="text-amber-950">${cand.discProfile || 'STEADY'}</strong></div>
+                `;
+            }
+
+            const qaGrid = document.getElementById('pdfCustomAnswersGrid');
+            if (qaGrid) {
+                const qaMap = cand.customAnswers || {};
+                const keys = Object.keys(qaMap);
+                if (keys.length === 0) {
+                    qaGrid.innerHTML = `<p class="text-[11px] text-slate-400 italic col-span-2">Tidak ada data pertanyaan tambahan.</p>`;
+                } else {
+                    qaGrid.innerHTML = keys.map(k => `
+                        <div>
+                            <span class="text-amber-900 font-bold block text-[10px]">${k}</span>
+                            <span class="text-slate-800 font-medium">${qaMap[k]}</span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // BIND RECORDED VIDEO PLAYER & DOWNLOAD IN DOSSIER FROM FIREBASE DATA
+            const dossierVidPlayer = document.getElementById('pdfDossierVideoPlayer');
+            const dossierVidBtn = document.getElementById('pdfDossierVideoDownloadBtn');
+            const dossierVidStatus = document.getElementById('pdfVideoStatusBadge');
+
+            const vidSrc = window.getPlayableVideoUrl(cand);
+
+            if (dossierVidPlayer && vidSrc) {
+                dossierVidPlayer.src = vidSrc;
+                dossierVidPlayer.load();
+                dossierVidPlayer.classList.remove('hidden');
+                if (dossierVidBtn) {
+                    dossierVidBtn.onclick = function() {
+                        window.downloadCandidateVideo(cand.id);
+                    };
+                    dossierVidBtn.classList.remove('hidden');
+                }
+                if (dossierVidStatus) {
+                    dossierVidStatus.innerText = "TEREKAM (Proctoring Kamera - Firebase Sync)";
+                    dossierVidStatus.className = "text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded";
+                }
+            } else {
+                if (dossierVidPlayer) {
+                    dossierVidPlayer.src = "";
+                    dossierVidPlayer.classList.add('hidden');
+                }
+                if (dossierVidBtn) dossierVidBtn.classList.add('hidden');
+                if (dossierVidStatus) {
+                    dossierVidStatus.innerText = "TIDAK ADA REKAMAN";
+                    dossierVidStatus.className = "text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded";
+                }
+            }
+
+            // Detailed Test Summary
+            const detailAnsContainer = document.getElementById('pdfDetailedAnswersContainer');
+            if (detailAnsContainer) {
+                const testSum = cand.testQuestionsSummary || {};
+                const modKeys = Object.keys(testSum);
+                if (modKeys.length === 0) {
+                    detailAnsContainer.innerHTML = `<p class="text-slate-400 italic">Rincian lembar jawaban belum tersedia.</p>`;
+                } else {
+                    detailAnsContainer.innerHTML = modKeys.map(mod => `
+                        <div class="border-b border-slate-200 pb-1.5 mb-1.5">
+                            <span class="font-bold text-amber-900 text-[10px] uppercase block">${mod}</span>
+                            ${(testSum[mod] || []).map((item, i) => `
+                                <div class="flex items-start justify-between text-[10px] my-0.5">
+                                    <span class="truncate pr-2">${i+1}. ${item.question}</span>
+                                    <span class="shrink-0 font-bold ${item.isCorrect ? 'text-emerald-600' : 'text-red-500'}">
+                                        ${item.isCorrect ? '✓ Benar' : '✗ Salah'} (${item.selectedOption})
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `).join('');
+                }
+            }
+
+            document.getElementById('scoreAdabVal').innerText = `${cand.scores?.adab || 0}%`;
+            document.getElementById('scoreMathVal').innerText = `${cand.scores?.math || 0}%`;
+            document.getElementById('scoreIqVal').innerText = `${cand.scores?.visualIq || 0}%`;
+            document.getElementById('scoreEqVal').innerText = `${cand.scores?.eqSq || 0}%`;
+            document.getElementById('scoreDiscVal').innerText = cand.discProfile || 'STEADY';
+
+            document.getElementById('pdfHrStageBadge').innerText = cand.currentStage || 'Tahap 1';
+            document.getElementById('pdfHrDecisionBadge').innerText = cand.hrDecision || 'MENUNGGU REVIU';
+
+            const overrideSelect = document.getElementById('hrStatusOverrideSelect');
+            if (overrideSelect) overrideSelect.value = cand.hrDecision || 'MENUNGGU REVIU';
+
+            window.renderRadarChartForCandidate(cand);
+            window.openModal('candidateDetailModal');
+        };
+
+        window.renderRadarChartForCandidate = function(cand) {
+            const canvas = document.getElementById('pdfRadarChartCanvas');
+            if (!canvas) return;
+
+            if (window.radarChartInstance) {
+                window.radarChartInstance.destroy();
+            }
+
+            const ctx = canvas.getContext('2d');
+            window.radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Adab & Akhlak', 'F&B Ops / Math', 'Visual IQ', 'EQ & SQ', 'DISC Match'],
+                    datasets: [{
+                        label: 'Skor Kompetensi Kandidat (%)',
+                        data: [
+                            cand.scores?.adab || 0,
+                            cand.scores?.math || 0,
+                            cand.scores?.visualIq || 0,
+                            cand.scores?.eqSq || 0,
+                            cand.scores?.discMatch || 85
+                        ],
+                        backgroundColor: 'rgba(245, 158, 11, 0.25)',
+                        borderColor: '#d97706',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#b45309',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#b45309'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.08)' },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        };
+
+        window.downloadCandidatePdf = function() {
+            const el = document.getElementById('pdfPrintContainer');
+            if (!el) return;
+            const name = window.selectedCandForView?.name || 'Kandidat';
+            const opt = {
+                margin: 0.3,
+                filename: `Dossier_MRI_${name.replace(/\s+/g, '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(el).save();
+        };
+
+        window.handleOverrideCandidateStatus = async function(newStatus) {
+            if (!window.selectedCandForView) return;
+            window.selectedCandForView.hrDecision = newStatus;
+            
+            document.getElementById('pdfHrDecisionBadge').innerText = newStatus;
+            
+            if (window.db && window.appId && window.setDoc && window.doc) {
+                try {
+                    await window.firebaseAuthPromise;
+                    const candRef = window.doc(window.db, 'artifacts', window.appId, 'public', 'data', 'candidates', window.selectedCandForView.id);
+                    await window.setDoc(candRef, { hrDecision: newStatus }, { merge: true });
+                } catch (err) {
+                    console.error("Status override error:", err);
+                }
+            }
+
+            window.renderCandidateTable();
+            window.updateHrDashboardMetrics();
+            window.showToastNotification(`Status diset ke: ${newStatus}`);
+        };
+
+        window.openStageWaModalForCandidate = function(candId) {
+            const cand = (window.allCandidates || []).find(c => c.id === candId);
+            if (!cand) return;
+            window.selectedCandForWa = cand;
+
+            document.getElementById('stageWaCandidateName').innerText = `${cand.name} (${cand.position})`;
+
+            const selectEl = document.getElementById('stageWaSelect');
+            if (selectEl) {
+                const stages = window.mriRecruitmentStages || ['Tahap 1: Tes Online', 'Tahap 2: Wawancara HRD', 'Tahap 3: Wawancara User', 'Tahap 4: Trial Outlet'];
+                selectEl.innerHTML = stages.map(st => `<option value="${st}">${st}</option>`).join('');
+            }
+
+            window.generateStageWaPreview();
+            window.openModal('stageWaModal');
+        };
+
+        window.openStageWaModalForSelectedCandidate = function() {
+            if (window.selectedCandForView) {
+                window.openStageWaModalForCandidate(window.selectedCandForView.id);
+            }
+        };
+
+        window.generateStageWaPreview = function() {
+            const cand = window.selectedCandForWa;
+            if (!cand) return;
+
+            const stage = document.getElementById('stageWaSelect')?.value || 'Tahapan Rekrutmen';
+            const dateTime = document.getElementById('stageWaDateTime')?.value || '[Jadwal Hari / Tanggal & Jam]';
+            const location = document.getElementById('stageWaLocation')?.value || '[Lokasi Outlet / Tautan Google Meet]';
+
+            const msg = `Halo ${cand.name},\n\nSelamat! Berdasarkan hasil evaluasi tes online PT Minum Rempah Indonesia, Anda dinyatakan LOLOS dan diundang mengikuti:\n\n📌 *${stage}*\n📅 *Jadwal:* ${dateTime}\n📍 *Lokasi:* ${location}\n\nMohon konfirmasi kehadiran Anda dengan membalas pesan ini. Terima kasih.\n\nHRD PT Minum Rempah Indonesia`;
+
+            const previewArea = document.getElementById('stageWaPreviewText');
+            if (previewArea) previewArea.value = msg;
+        };
+
+        window.handleSendStageWaInvitation = async function(e) {
+            e.preventDefault();
+            const cand = window.selectedCandForWa;
+            const msg = document.getElementById('stageWaPreviewText')?.value;
+            const stageVal = document.getElementById('stageWaSelect')?.value || 'Tahapan Rekrutmen';
+
+            if (cand && msg) {
+                cand.waNotified = true;
+                cand.waNotifiedAt = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' }) + ' ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                cand.currentStage = stageVal;
+
+                if (window.db && window.appId && window.setDoc && window.doc) {
+                    try {
+                        await window.firebaseAuthPromise;
+                        const docRef = window.doc(window.db, 'artifacts', window.appId, 'public', 'data', 'candidates', cand.id);
+                        await window.setDoc(docRef, { 
+                            waNotified: true, 
+                            waNotifiedAt: cand.waNotifiedAt,
+                            currentStage: stageVal 
+                        }, { merge: true });
+                    } catch (err) {
+                        console.error("WA notified status save error:", err);
+                    }
+                }
+
+                window.openWhatsApp(cand.wa, msg);
+                window.closeModal('stageWaModal');
+                window.renderCandidateTable();
+                window.updateHrDashboardMetrics();
+                window.showToastNotification(`Undangan WA dikirim & status dikontak dicatat.`);
+            }
+        };
+
+        window.handleSendProHireWa = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('proHireName')?.value.trim();
+            const wa = document.getElementById('proHireWhatsapp')?.value.trim();
+            const pos = document.getElementById('proHirePosition')?.value;
+            const appUrl = document.getElementById('proHireAppUrl')?.value;
+
+            if (!name || !wa || !pos) {
+                window.showToastNotification("Nama, WA, dan Posisi wajib diisi!", true);
+                return;
+            }
+
+            const proHireId = `PRO-${Math.floor(10000 + Math.random() * 90000)}`;
+
+            const proHireCandidate = {
+                id: proHireId,
+                name: name,
+                wa: wa,
+                position: pos,
+                education: 'Undangan Pro Hire',
+                photo: null,
+                customAnswers: { "Tipe Pendaftaran": "Pro Hire Direct Invite" },
+                timestamp: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                timestampRaw: Date.now(),
+                currentStage: 'Tahap 1: Diundang Pro Hire',
+                status: 'Diundang Pro Hire',
+                hrDecision: 'DIUNDANG PRO HIRE',
+                isProHire: true,
+                scores: { adab: 0, math: 0, visualIq: 0, eqSq: 0 },
+                fitScore: 0,
+                discProfile: 'DIUNDANG'
+            };
+
+            if (window.db && window.appId && window.setDoc && window.doc) {
+                try {
+                    await window.firebaseAuthPromise;
+                    const docRef = window.doc(window.db, 'artifacts', window.appId, 'public', 'data', 'candidates', proHireId);
+                    await window.setDoc(docRef, window.cleanForFirestore(proHireCandidate), { merge: true });
+                } catch (err) {
+                    console.error("Pro hire save error:", err);
+                }
+            }
+
+            if (!window.allCandidates) window.allCandidates = [];
+            window.allCandidates.unshift(proHireCandidate);
+
+            const msg = `Halo ${name},\n\nKami dari HRD PT Minum Rempah Indonesia mengundang Anda untuk mengikuti proses seleksi kerja untuk posisi *${pos}*.\n\nSilakan isi formulir dan ikuti tes seleksi online pada tautan berikut:\n${appUrl}\n\nTerima kasih.`;
+
+            window.openWhatsApp(wa, msg);
+            window.closeModal('proHireModal');
+            window.showToastNotification("Undangan Pro Hire dikirim & tersimpan di Firebase!");
+        };
+
+        window.handleDeleteCandidate = async function(candId) {
+            if (!candId) return;
+
+            if (confirm("Apakah Anda yakin ingin menghapus data pelamar ini?")) {
+                if (window.db && window.appId && window.deleteDoc && window.doc) {
+                    try {
+                        await window.firebaseAuthPromise;
+                        const docRef = window.doc(window.db, 'artifacts', window.appId, 'public', 'data', 'candidates', candId);
+                        await window.deleteDoc(docRef);
+                    } catch (err) {
+                        console.error("Single delete error:", err);
+                    }
+                }
+
+                if (window.allCandidates) {
+                    window.allCandidates = window.allCandidates.filter(c => c.id !== candId);
+                }
+
+                window.renderCandidateTable();
+                window.updateHrDashboardMetrics();
+                window.showToastNotification("Data kandidat berhasil dihapus.");
+            }
+        };
+
+        window.openProHireModal = function() {
+            window.openModal('proHireModal');
+        };
+
+        window.openHrSettingsModal = function() {
+            const waInput = document.getElementById('hrWaNumberInput');
+            const badgeInput = document.getElementById('hrHeroBadgeInput');
+            const rulesInput = document.getElementById('hrRulesTextarea');
+            const webhookInput = document.getElementById('gsheetWebhookInput');
+
+            if (waInput) waInput.value = window.mriHrWaNumber || '';
+            if (badgeInput) badgeInput.value = window.mriHeroBadgeText || '';
+            if (rulesInput) rulesInput.value = (window.mriRulesList || []).join('\n');
+            if (webhookInput) webhookInput.value = window.mriGsheetWebhook || '';
+
+            const timers = window.mriModuleTimers || { adab: 2, position: 2, visualIq: 2, eqSq: 2 };
+            document.getElementById('timerModAdab').value = timers.adab || 2;
+            document.getElementById('timerModPosition').value = timers.position || 2;
+            document.getElementById('timerModVisualIq').value = timers.visualIq || 2;
+            document.getElementById('timerModEqSq').value = timers.eqSq || 2;
+
+            window.renderHrStagesList();
+            window.renderHrPositionsList();
+            window.renderHrEducationList();
+            window.renderHrStatusList();
+            window.renderHrCustomQuestionsList();
+            window.renderHrCustomTestQuestionsList();
+
+            window.openModal('hrSettingsModal');
+        };
+
+        window.handleSaveHrSettings = async function() {
+            const waNum = document.getElementById('hrWaNumberInput')?.value.trim();
+            const badgeText = document.getElementById('hrHeroBadgeInput')?.value.trim();
+            const rulesText = document.getElementById('hrRulesTextarea')?.value.trim();
+            const webhookUrl = document.getElementById('gsheetWebhookInput')?.value.trim();
+
+            const timerAdab = parseInt(document.getElementById('timerModAdab')?.value, 10) || 2;
+            const timerPos = parseInt(document.getElementById('timerModPosition')?.value, 10) || 2;
+            const timerIq = parseInt(document.getElementById('timerModVisualIq')?.value, 10) || 2;
+            const timerEq = parseInt(document.getElementById('timerModEqSq')?.value, 10) || 2;
+
+            window.mriHrWaNumber = waNum;
+            window.mriHeroBadgeText = badgeText;
+            window.mriRulesList = rulesText ? rulesText.split('\n').filter(r => r.trim().length > 0) : [];
+            window.mriGsheetWebhook = webhookUrl;
+            window.mriModuleTimers = {
+                adab: timerAdab,
+                position: timerPos,
+                visualIq: timerIq,
+                eqSq: timerEq
+            };
+
+            const payload = {
+                hrWaNumber: window.mriHrWaNumber || '',
+                heroBadgeText: window.mriHeroBadgeText || '',
+                rulesList: window.mriRulesList || [],
+                recruitmentStages: window.mriRecruitmentStages || [],
+                positionsList: window.mriPositionsList || [],
+                educationList: window.mriEducationList || [],
+                hrStatusList: window.mriHrStatusList || [],
+                customQuestions: window.mriCustomQuestions || [],
+                customTestQuestions: window.mriCustomTestQuestions || [],
+                moduleTimers: window.mriModuleTimers,
+                gsheetWebhook: window.mriGsheetWebhook || ''
+            };
+
+            if (window.db && window.appId && window.setDoc && window.doc) {
+                try {
+                    await window.firebaseAuthPromise;
+                    const settingsRef = window.doc(window.db, 'artifacts', window.appId, 'public', 'data', 'settings', 'config');
+                    await window.setDoc(settingsRef, window.cleanForFirestore(payload), { merge: true });
+                    window.showToastNotification("Pengaturan HR berhasil disimpan ke Cloud Firebase!");
+                } catch (err) {
+                    console.error("Save HR settings error:", err);
+                    window.showToastNotification("Gagal menyimpan ke Firebase Cloud.", true);
+                }
+            }
+
+            window.renderCandidateRulesDisplay();
+            window.renderDynamicScreeningFields();
+            window.renderAllDynamicOptionDropdowns();
+            window.closeModal('hrSettingsModal');
+        };
+
+        window.openAppsScriptCodeModal = function() {
+            const textarea = document.getElementById('appsScriptCodeTextarea');
+            if (textarea) {
+                textarea.value = `function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "ID Pelamar", "Waktu Test", "Nama Lengkap", "No. WhatsApp", 
+      "Posisi", "Pendidikan", "Skor Adab (%)", "Skor F&B/Math (%)", 
+      "Skor Visual IQ (%)", "Skor EQ/SQ (%)", "Fit Score (%)", 
+      "Profile DISC", "Current Stage", "HR Decision"
+    ]);
+  }
+
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var waFormatted = "'" + (data.wa || "");
+    
+    sheet.appendRow([
+      data.id || "",
+      data.timestamp || new Date().toLocaleString(),
+      data.name || "",
+      waFormatted,
+      data.position || "",
+      data.education || "",
+      (data.scores ? data.scores.adab : 0),
+      (data.scores ? data.scores.math : 0),
+      (data.scores ? data.scores.visualIq : 0),
+      (data.scores ? data.scores.eqSq : 0),
+      data.fitScore || 0,
+      data.discProfile || "",
+      data.currentStage || "Tahap 1",
+      data.hrDecision || "MENUNGGU REVIU"
+    ]);
+
+    return ContentService.createTextOutput(JSON.stringify({"result": "success"}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({"result": "error", "error": err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+            }
+            window.openModal('appsScriptCodeModal');
+        };
+
+        window.copyAppsScriptCode = function() {
+            const textarea = document.getElementById('appsScriptCodeTextarea');
+            if (textarea) {
+                textarea.select();
+                document.execCommand('copy');
+                window.showToastNotification("Kode Apps Script berhasil disalin!");
+            }
+        };
+
+        window.openClearDataModal = function() {
+            window.openModal('clearDataModal');
+        };
+
+        window.confirmClearAllCandidatesData = async function() {
+            if (window.allCandidates && window.allCandidates.length > 0) {
+                for (const c of window.allCandidates) {
+                    if (window.db && window.appId && window.deleteDoc && window.doc) {
+                        try {
+                            await window.firebaseAuthPromise;
+                            const docRef = window.doc(window.db, 'artifacts', window.appId, 'public', 'data', 'candidates', c.id);
+                            await window.deleteDoc(docRef);
+                        } catch (err) {}
+                    }
+                }
+            }
+            window.allCandidates = [];
+            window.renderCandidateTable();
+            window.updateHrDashboardMetrics();
+            window.closeModal('clearDataModal');
+            window.showToastNotification("Database Firebase telah dibersihkan.");
+        };
+    </script>
+
+    <script>
+        window.handleOverrideCandidateStatusDirect = async function(candId, newStatus) {
+            const cand = (window.allCandidates || []).find(c => c.id === candId);
+            if (cand) {
+                cand.hrDecision = newStatus;
+            }
+
+            if (window.selectedCandForView && window.selectedCandForView.id === candId) {
+                window.selectedCandForView.hrDecision = newStatus;
+                const decBadge = document.getElementById('pdfHrDecisionBadge');
+                if (decBadge) decBadge.innerText = newStatus;
+            }
+            
+            if (window.db && window.appId && window.setDoc && window.doc) {
+                try {
+                    await window.firebaseAuthPromise;
+                    const candRef = window.doc(window.db, 'artifacts', window.appId, 'public', 'data', 'candidates', candId);
+                    await window.setDoc(candRef, { hrDecision: newStatus }, { merge: true });
+                } catch (err) {
+                    console.error("Status override error:", err);
+                }
+            }
+
+            window.renderCandidateTable();
+            window.updateHrDashboardMetrics();
+            window.showToastNotification(`Status HR (${candId}) berhasil diperbarui ke: ${newStatus}`);
+        };
+
+        window.handleOverrideCandidateStatus = async function(newStatus) {
+            if (!window.selectedCandForView) return;
+            await window.handleOverrideCandidateStatusDirect(window.selectedCandForView.id, newStatus);
+        };
+
+        window.onload = function() {
+            if (typeof window.startLiveClock === 'function') window.startLiveClock();
+            if (typeof window.renderCandidateRulesDisplay === 'function') window.renderCandidateRulesDisplay();
+            if (typeof window.renderDynamicScreeningFields === 'function') window.renderDynamicScreeningFields();
+            if (typeof window.renderAllDynamicOptionDropdowns === 'function') window.renderAllDynamicOptionDropdowns();
+            if (typeof window.renderCandidateTable === 'function') window.renderCandidateTable();
+            if (typeof window.updateHrDashboardMetrics === 'function') window.updateHrDashboardMetrics();
+        };
+    </script>
+</body>
+</html>
